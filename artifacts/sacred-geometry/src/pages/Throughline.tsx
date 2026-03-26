@@ -5,6 +5,42 @@ import { MathFormula } from '@/components/MathFormula';
 import { SHAPE_THROUGHLINES, type UniversalShape, type CivilizationNode } from '@/lib/throughline-data';
 import { generateCivSvgAnimated, generateDimExpansionSvg } from '@/lib/throughline-svg';
 
+function generateTransformSvg(transformName: string): string {
+  const c = 'hsl(43,74%,49%)';
+  const cf = 'hsla(43,74%,49%,0.3)';
+  switch (transformName) {
+    case 'Rotate':
+      return `<polygon points="50,20 35,55 65,55" fill="none" stroke="${cf}" stroke-width="1.5"/>
+        <polygon points="50,20 35,55 65,55" fill="none" stroke="${c}" stroke-width="1.5" transform="rotate(60 50 50)"/>
+        <polygon points="50,20 35,55 65,55" fill="none" stroke="${c}" stroke-width="1" opacity="0.4" transform="rotate(120 50 50)"/>
+        <path d="M 70,30 A 25 25 0 0 1 70,70" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="3 2"/>
+        <polygon points="72,68 70,74 66,68" fill="${c}"/>`;
+    case 'Translate':
+      return `<polygon points="20,35 12,55 28,55" fill="none" stroke="${cf}" stroke-width="1.5"/>
+        <polygon points="40,35 32,55 48,55" fill="none" stroke="${c}" stroke-width="1.5"/>
+        <polygon points="60,35 52,55 68,55" fill="none" stroke="${c}" stroke-width="1.5"/>
+        <polygon points="80,35 72,55 88,55" fill="none" stroke="${c}" stroke-width="1" opacity="0.4"/>
+        <line x1="15" y1="65" x2="85" y2="65" stroke="${c}" stroke-width="1" stroke-dasharray="3 2"/>
+        <polygon points="83,62 89,65 83,68" fill="${c}"/>`;
+    case 'Reflect':
+      return `<polygon points="30,25 18,55 42,55" fill="none" stroke="${c}" stroke-width="1.5"/>
+        <polygon points="70,25 82,55 58,55" fill="none" stroke="${c}" stroke-width="1.5"/>
+        <line x1="50" y1="15" x2="50" y2="85" stroke="${c}" stroke-width="1" stroke-dasharray="4 3"/>`;
+    case 'Scale':
+      return `<polygon points="50,15 30,65 70,65" fill="none" stroke="${c}" stroke-width="1.5"/>
+        <polygon points="50,30 38,60 62,60" fill="none" stroke="${cf}" stroke-width="1"/>
+        <polygon points="50,38 42,56 58,56" fill="none" stroke="${cf}" stroke-width="0.8" opacity="0.5"/>`;
+    case 'Combine':
+      return `<polygon points="25,30 18,50 32,50" fill="none" stroke="${cf}" stroke-width="1"/>
+        <polygon points="50,20 40,48 60,48" fill="none" stroke="${c}" stroke-width="1.5" transform="rotate(30 50 40)"/>
+        <polygon points="72,25 62,50 82,50" fill="none" stroke="${c}" stroke-width="1" opacity="0.6" transform="rotate(60 72 40)"/>
+        <path d="M 20,65 Q 50,55 80,65" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="50" y="80" text-anchor="middle" fill="${c}" font-size="8" font-family="serif">T∘R∘S</text>`;
+    default:
+      return `<circle cx="50" cy="50" r="20" fill="none" stroke="${c}" stroke-width="1.5"/>`;
+  }
+}
+
 const SHAPES: { id: UniversalShape; symbol: string; name: string }[] = [
   { id: 'point', symbol: '•', name: 'Point' },
   { id: 'line', symbol: '─', name: 'Line' },
@@ -520,8 +556,15 @@ export default function Throughline() {
                         transition={{ duration: 0.3, delay: i * 0.08 }}
                         className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-4 hover:border-primary/20 transition-colors"
                       >
-                        <h4 className="text-sm font-medium text-primary mb-1">{t.name}</h4>
-                        <p className="text-xs text-muted-foreground mb-2">{t.description}</p>
+                        <div className="flex items-center gap-3 mb-2">
+                          <div className="w-[52px] h-[52px] rounded-lg border border-white/10 bg-background/80 flex-shrink-0">
+                            <svg viewBox="0 0 100 100" className="w-full h-full" dangerouslySetInnerHTML={{ __html: generateTransformSvg(t.name) }} />
+                          </div>
+                          <div className="min-w-0">
+                            <h4 className="text-sm font-medium text-primary">{t.name}</h4>
+                            <p className="text-xs text-muted-foreground leading-relaxed">{t.description}</p>
+                          </div>
+                        </div>
                         <div className="bg-background/60 rounded-lg px-3 py-2 overflow-x-auto">
                           <MathFormula formula={t.mathLatex} displayMode={false} className="text-sm" />
                         </div>
