@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'wouter';
 import { motion } from 'framer-motion';
 import { useTraditions } from '@/hooks/use-geometry-data';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronRight, Compass, Flower2, Grid3x3, ImageIcon } from 'lucide-react';
 
 export default function Home() {
   const { data: traditions, isLoading } = useTraditions();
@@ -117,6 +117,75 @@ export default function Home() {
                         {tradition.description}
                       </p>
                     </div>
+                  </div>
+                </div>
+              </Link>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* Creative Studio Section */}
+      <section className="py-24 px-6 md:px-12 relative z-20 max-w-screen-2xl mx-auto">
+        <div className="text-center mb-16">
+          <h2 className="text-3xl md:text-5xl font-display text-foreground mb-6">Creative Studio</h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto">
+            Construct, decompose, and explore geometric forms through interactive tools
+          </p>
+          <div className="h-px w-24 bg-gradient-to-r from-transparent via-primary to-transparent mx-auto mt-6" />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[
+            {
+              href: '/gea-calculator',
+              icon: Compass,
+              title: 'GEA Calculator',
+              subtitle: 'Construction Grammar',
+              desc: 'Select primitives, operations, duration and motion vectors to construct geometric elements and discover their physics.',
+            },
+            {
+              href: '/mandala',
+              icon: Flower2,
+              title: 'Mandala Creator',
+              subtitle: 'Radial Symmetry',
+              desc: 'Place GEA primitives with radial symmetry to compose mandalas with tradition-inspired color palettes.',
+            },
+            {
+              href: '/motifs',
+              icon: Grid3x3,
+              title: 'Cultural Motifs',
+              subtitle: 'Pattern Templates',
+              desc: 'Generate parameterized Islamic, Persian, Hellenic and Mesopotamian geometric motifs with live controls.',
+            },
+            {
+              href: '/image-analysis',
+              icon: ImageIcon,
+              title: 'Image Analysis',
+              subtitle: 'AI Vision',
+              desc: 'Upload a geometric image and let AI identify the symmetry groups, primitives, and formulas within.',
+            },
+          ].map((tool, idx) => (
+            <motion.div
+              key={tool.href}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.5, delay: idx * 0.1 }}
+            >
+              <Link href={tool.href} className="block group h-full">
+                <div className="glass-panel h-full rounded-2xl p-8 flex flex-col border-border/40 hover:border-primary/50 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(212,175,55,0.15)] relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-b from-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                  <tool.icon className="w-8 h-8 text-primary/70 mb-4" />
+                  <span className="text-[0.6rem] text-primary/50 uppercase tracking-[0.2em] font-serif">{tool.subtitle}</span>
+                  <h3 className="text-xl font-serif text-foreground group-hover:text-primary transition-colors mt-1 mb-3">{tool.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed flex-1">{tool.desc}</p>
+                  <div className="mt-4 flex items-center text-primary font-serif uppercase tracking-widest text-xs font-semibold">
+                    <span className="relative">
+                      Open Studio
+                      <span className="absolute -bottom-1 left-0 w-0 h-px bg-primary transition-all duration-300 group-hover:w-full" />
+                    </span>
+                    <ChevronRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
               </Link>

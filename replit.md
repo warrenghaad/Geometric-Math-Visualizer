@@ -25,9 +25,20 @@ Frontend-only React + Vite app at `artifacts/sacred-geometry/` that visualizes m
 - **Persian Girih**: Star polygon {n/k} patterns
 - **Mesopotamian Roots**: YBC 7289 tablet sqrt(2) approximation in base-60
 
-Key libraries: KaTeX (math formula rendering), Framer Motion (animations), wouter (routing), Tailwind CSS v4.
+Key libraries: KaTeX (math formula rendering), Framer Motion (animations), wouter (routing), Tailwind CSS v4, @anthropic-ai/sdk (image analysis).
 Each pattern page has interactive SVG visualization + KaTeX formula + parameter sliders.
 The app is designed to expand to cover contemporary mathematics and global traditions over time.
+
+### Interactive Studio Pages
+- **GEA Construction Grammar Calculator** (`/gea-calculator`): Port of user's GEA system — select Primitive + Operation + Duration + Vector to compute output geometry, physics meaning, functionality, emanation profile, force vectors, simple machine matches, and cognitive complexity. Includes Combinations (GEMs) tab.
+- **Mandala Creator** (`/mandala`): Radial symmetry drawing tool. Place geometric primitives, set symmetry fold count (2-24), rings, rotation offset, tradition-inspired color palettes. SVG/PNG export.
+- **Cultural Motifs** (`/motifs`): Parameterized generators for Islamic star-and-cross, Persian girih strapwork, Greek meander/key, Mesopotamian rosette patterns with sliders for repetitions, scale, line weight. SVG/PNG export.
+- **Image Analysis** (`/image-analysis`): Upload geometric images for AI vision analysis (powered by Anthropic Claude via Replit AI Integrations). Identifies symmetry groups, GEA primitives, tessellation types, ratios, and formulas displayed with KaTeX.
+
+### GEA Engine
+- `src/lib/gea-engine.ts`: All primitives (7), operations (9), durations (5), vector dims (6), computation logic, known GEA→GEM combinations (9).
+- `src/lib/gea-svg.ts`: SVG preview generators for each primitive+operation result geometry.
+- `src/lib/export-utils.ts`: SVG and PNG download utilities.
 
 ## Structure
 
@@ -70,7 +81,7 @@ Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` 
 
 - Entry: `src/index.ts` — reads `PORT`, starts Express
 - App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
+- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health`; `src/routes/analyze-geometry.ts` exposes `POST /api/analyze-geometry` for AI image analysis (uses Anthropic Claude vision via Replit AI Integrations)
 - Depends on: `@workspace/db`, `@workspace/api-zod`
 - `pnpm --filter @workspace/api-server run dev` — run the dev server
 - `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)

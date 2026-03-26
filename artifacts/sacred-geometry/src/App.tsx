@@ -6,6 +6,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/Home";
 import TraditionDetail from "@/pages/TraditionDetail";
 import PatternSandbox from "@/pages/PatternSandbox";
+import GEACalculator from "@/pages/GEACalculator";
+import MandalaCreator from "@/pages/MandalaCreator";
+import CulturalMotifs from "@/pages/CulturalMotifs";
+import ImageAnalysis from "@/pages/ImageAnalysis";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -16,6 +20,10 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/tradition/:id" component={TraditionDetail} />
       <Route path="/pattern/:id" component={PatternSandbox} />
+      <Route path="/gea-calculator" component={GEACalculator} />
+      <Route path="/mandala" component={MandalaCreator} />
+      <Route path="/motifs" component={CulturalMotifs} />
+      <Route path="/image-analysis" component={ImageAnalysis} />
       <Route component={NotFound} />
     </Switch>
   );
