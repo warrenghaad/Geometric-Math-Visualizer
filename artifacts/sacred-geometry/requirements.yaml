@@ -1,0 +1,29 @@
+packages:
+  "framer-motion": "For page transitions and smooth animated SVG paths"
+  "katex": "For rendering mathematical formulas beautifully"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes without conflicts"
+  "@radix-ui/react-slider": "For interactive parameter controls"
+  "@radix-ui/react-slot": "For Radix UI primitives"
+  "@radix-ui/react-tooltip": "For informative tooltips on math variables"
+
+images:
+  - path: "artifacts/sacred-geometry/public/images/hero-bg.png"
+    description: "Deep midnight blue background with faint glowing gold sacred geometry lines, astrolabe markings, cinematic cinematic lighting, 8k resolution"
+    aspect_ratio: "16:9"
+  - path: "artifacts/sacred-geometry/public/images/greek-thumb.png"
+    description: "Ancient greek marble texture with golden ratio spiral overlay in glowing gold lines, dark atmospheric background, highly detailed"
+    aspect_ratio: "16:9"
+  - path: "artifacts/sacred-geometry/public/images/persian-thumb.png"
+    description: "Intricate persian star polygon girih pattern in deep lapis lazuli blue and gold, rich jewel tones, highly detailed geometric art"
+    aspect_ratio: "16:9"
+  - path: "artifacts/sacred-geometry/public/images/islamic-thumb.png"
+    description: "Complex islamic geometric tessellation in turquoise, emerald, and gold, glowing lines, mathematical precision"
+    aspect_ratio: "16:9"
+  - path: "artifacts/sacred-geometry/public/images/meso-thumb.png"
+    description: "Ancient clay tablet texture with base-60 radial patterns in warm amber and shadow, cuneiform aesthetic, cinematic"
+    aspect_ratio: "16:9"
+
+notes:
+  - This is a client-side only application. All geometric and mathematical computations are performed in the browser.
+  - KaTeX is used for math rendering and requires its CSS to be loaded.

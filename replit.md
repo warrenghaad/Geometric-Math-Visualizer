@@ -16,11 +16,25 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Sacred Geometry App
+
+Frontend-only React + Vite app at `artifacts/sacred-geometry/` that visualizes mathematical formulas and number theory through geometric patterns from four cultural traditions:
+
+- **Greek (Hellenic Proportions)**: Golden Spiral (Fibonacci / phi), Platonic solids
+- **Islamic Tessellations**: Seed of Life, overlapping circle patterns
+- **Persian Girih**: Star polygon {n/k} patterns
+- **Mesopotamian Roots**: YBC 7289 tablet sqrt(2) approximation in base-60
+
+Key libraries: KaTeX (math formula rendering), Framer Motion (animations), wouter (routing), Tailwind CSS v4.
+Each pattern page has interactive SVG visualization + KaTeX formula + parameter sliders.
+The app is designed to expand to cover contemporary mathematics and global traditions over time.
+
 ## Structure
 
 ```text
 artifacts-monorepo/
 ├── artifacts/              # Deployable applications
+│   ├── sacred-geometry/    # Sacred Geometry visualization app (React + Vite)
 │   └── api-server/         # Express API server
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
