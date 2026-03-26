@@ -11,6 +11,7 @@ import ShapePlayground from "@/pages/ShapePlayground";
 import MandalaCreator from "@/pages/MandalaCreator";
 import CulturalMotifs from "@/pages/CulturalMotifs";
 import ImageAnalysis from "@/pages/ImageAnalysis";
+import Throughline from "@/pages/Throughline";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ function Router() {
       <Route path="/mandala" component={MandalaCreator} />
       <Route path="/motifs" component={CulturalMotifs} />
       <Route path="/image-analysis" component={ImageAnalysis} />
+      <Route path="/throughline" component={Throughline} />
       <Route component={NotFound} />
     </Switch>
   );

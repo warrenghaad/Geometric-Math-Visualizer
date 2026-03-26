@@ -34,12 +34,15 @@ The app is designed to expand to cover contemporary mathematics and global tradi
 - **Shape Playground** (`/playground`): Interactive SVG canvas for adding, positioning, resizing, rotating, and styling geometric primitives (circles, polygons, lines, arcs, stars). Includes toolbar, properties panel, layer list, and color picker.
 - **Mandala Creator** (`/mandala`): Sector-based radial symmetry tool. Users place shapes (circles, polygons, stars) in one sector and the app replicates them across all symmetry folds (3-24) with optional mirroring. Controls for layer count (1-6), rotation offset per layer (0-45°). Per-shape controls for distance, position in sector, size, rotation, sides, color, and fill. Four tradition-inspired color palettes (Islamic, Persian, Hellenic, Mesopotamian).
 - **Cultural Motifs** (`/motifs`): Template library with parameterized motif generators — Islamic star-and-cross, Persian girih strapwork, Greek meander/key, Mesopotamian rosette. Each has sliders for repetitions, scale, line weight, and five color schemes.
+- **Geometric Throughline** (`/throughline`): Visualize how the same geometric primitive (Point, Line, Triangle, Circle, Square, Spiral, Arch) evolves across 7 civilizations (Nature, Mesopotamia, Egypt, Greece, Islamic, Gothic, Modern). Each civilization node shows an SVG preview of the permutation, KaTeX math formulas, scientific truths, and inventions enabled. Includes Dimensional Expansion tab (2D→3D transformations) and Transformations tab (rotate, translate, reflect, scale with formulas). Right sidebar shows Timeless/Ubiquitous/Evolving properties.
 - **Image Analysis** (`/image-analysis`): Upload geometric images for AI vision analysis (powered by Anthropic Claude via Replit AI Integrations). Identifies symmetry groups, GEA primitives, tessellation types, ratios, and formulas displayed with KaTeX.
 
 ### GEA Engine
 - `src/lib/gea-engine.ts`: All primitives (7), operations (9), durations (5), vector dims (6), computation logic, known GEA→GEM combinations (9).
 - `src/lib/gea-svg.ts`: SVG preview generators for each primitive+operation result geometry.
 - `src/lib/export-utils.ts`: SVG and PNG download utilities.
+- `src/lib/throughline-data.ts`: Complete throughline dataset — 7 shapes × 7 civilizations with permutations, math (LaTeX), scientific truths, inventions, dimensional expansions, and transformations.
+- `src/lib/throughline-svg.ts`: SVG generators for each shape×civilization combination (~49) plus dimensional expansion previews.
 
 All creative tool pages share:
 - `NavBar` component (`src/components/NavBar.tsx`) — fixed top navigation bar
