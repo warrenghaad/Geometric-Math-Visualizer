@@ -31,14 +31,22 @@ The app is designed to expand to cover contemporary mathematics and global tradi
 
 ### Interactive Studio Pages
 - **GEA Construction Grammar Calculator** (`/gea-calculator`): Port of user's GEA system — select Primitive + Operation + Duration + Vector to compute output geometry, physics meaning, functionality, emanation profile, force vectors, simple machine matches, and cognitive complexity. Includes Combinations (GEMs) tab.
-- **Mandala Creator** (`/mandala`): Radial symmetry drawing tool. Place geometric primitives, set symmetry fold count (2-24), rings, rotation offset, tradition-inspired color palettes. SVG/PNG export.
-- **Cultural Motifs** (`/motifs`): Parameterized generators for Islamic star-and-cross, Persian girih strapwork, Greek meander/key, Mesopotamian rosette patterns with sliders for repetitions, scale, line weight. SVG/PNG export.
+- **Shape Playground** (`/playground`): Interactive SVG canvas for adding, positioning, resizing, rotating, and styling geometric primitives (circles, polygons, lines, arcs, stars). Includes toolbar, properties panel, layer list, and color picker.
+- **Mandala Creator** (`/mandala`): Sector-based radial symmetry tool. Users place shapes (circles, polygons, stars) in one sector and the app replicates them across all symmetry folds (3-24) with optional mirroring. Controls for layer count (1-6), rotation offset per layer (0-45°). Per-shape controls for distance, position in sector, size, rotation, sides, color, and fill. Four tradition-inspired color palettes (Islamic, Persian, Hellenic, Mesopotamian).
+- **Cultural Motifs** (`/motifs`): Template library with parameterized motif generators — Islamic star-and-cross, Persian girih strapwork, Greek meander/key, Mesopotamian rosette. Each has sliders for repetitions, scale, line weight, and five color schemes.
 - **Image Analysis** (`/image-analysis`): Upload geometric images for AI vision analysis (powered by Anthropic Claude via Replit AI Integrations). Identifies symmetry groups, GEA primitives, tessellation types, ratios, and formulas displayed with KaTeX.
 
 ### GEA Engine
 - `src/lib/gea-engine.ts`: All primitives (7), operations (9), durations (5), vector dims (6), computation logic, known GEA→GEM combinations (9).
 - `src/lib/gea-svg.ts`: SVG preview generators for each primitive+operation result geometry.
 - `src/lib/export-utils.ts`: SVG and PNG download utilities.
+
+All creative tool pages share:
+- `NavBar` component (`src/components/NavBar.tsx`) — fixed top navigation bar
+- `ExportButton` component (`src/components/ExportButton.tsx`) — SVG and PNG download
+- Consistent dark/gold aesthetic with glass-panel sidebar layout
+
+The Home page (`/`) includes a "Creative Studio" section linking to all tools.
 
 ## Structure
 

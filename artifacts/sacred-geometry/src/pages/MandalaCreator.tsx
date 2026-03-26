@@ -1,335 +1,403 @@
-import React, { useState, useRef, useCallback } from 'react';
-import { Link } from 'wouter';
-import { motion } from 'framer-motion';
-import { ArrowLeft, Download, Trash2, Plus, Minus } from 'lucide-react';
+import React, { useState, useRef, useMemo, useCallback } from 'react';
+import { NavBar } from '@/components/NavBar';
+import { ExportButton } from '@/components/ExportButton';
 import { Slider } from '@/components/ui/slider';
-import { exportSVG, exportPNG } from '@/lib/export-utils';
+import { Plus, Trash2, Circle, Star, Pentagon } from 'lucide-react';
 
-type ShapeType = 'circle' | 'triangle' | 'square' | 'line' | 'star' | 'petal';
+const PALETTES = {
+  islamic: { name: 'Islamic', colors: ['#1a8a5c', '#2dc48d', '#0f5f3e', '#a0e4c7', '#145a3a'] },
+  persian: { name: 'Persian', colors: ['#3b5cb8', '#5d80e0', '#1e3a7a', '#8fa8f0', '#2a4d9e'] },
+  greek: { name: 'Hellenic', colors: ['#c4912a', '#e6b84d', '#8a6a1e', '#f0d080', '#a07b24'] },
+  mesopotamian: { name: 'Mesopotamian', colors: ['#b83030', '#d45050', '#7a1e1e', '#e88080', '#9e2424'] },
+};
 
-interface PlacedShape {
+type PaletteKey = keyof typeof PALETTES;
+type SectorShapeType = 'circle' | 'polygon' | 'star';
+
+interface SectorShape {
   id: string;
-  type: ShapeType;
+  type: SectorShapeType;
   distance: number;
   angle: number;
   size: number;
+  sides: number;
   rotation: number;
+  colorIndex: number;
+  fill: boolean;
 }
 
-const SHAPE_OPTIONS: { type: ShapeType; label: string; symbol: string }[] = [
-  { type: 'circle', label: 'Circle', symbol: '○' },
-  { type: 'triangle', label: 'Triangle', symbol: '△' },
-  { type: 'square', label: 'Square', symbol: '□' },
-  { type: 'line', label: 'Line', symbol: '─' },
-  { type: 'star', label: 'Star', symbol: '✦' },
-  { type: 'petal', label: 'Petal', symbol: '❃' },
-];
+let nextShapeId = 1;
 
-const PALETTES = [
-  { name: 'Gold & Navy', colors: ['#c9a84c', '#2a4a7f', '#e8dcc8', '#1a1a2e'] },
-  { name: 'Islamic Jade', colors: ['#48b685', '#2d6a4f', '#95d5b2', '#1b4332'] },
-  { name: 'Persian Lapis', colors: ['#4a90d9', '#1d3557', '#a8dadc', '#457b9d'] },
-  { name: 'Mesopotamian Clay', colors: ['#d35f5f', '#8b2500', '#e8a87c', '#5c1a1a'] },
-];
-
-function renderShape(type: ShapeType, size: number, color: string): string {
-  const s = size;
-  switch (type) {
-    case 'circle':
-      return `<circle cx="0" cy="0" r="${s}" fill="none" stroke="${color}" stroke-width="1.5"/>`;
-    case 'triangle': {
-      const h = s * Math.sqrt(3) / 2;
-      return `<polygon points="0,${-h * 0.67} ${-s / 2},${h * 0.33} ${s / 2},${h * 0.33}" fill="none" stroke="${color}" stroke-width="1.5"/>`;
-    }
-    case 'square':
-      return `<rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" fill="none" stroke="${color}" stroke-width="1.5"/>`;
-    case 'line':
-      return `<line x1="0" y1="${-s}" x2="0" y2="${s}" stroke="${color}" stroke-width="1.5"/>`;
-    case 'star': {
-      const pts = Array.from({ length: 10 }, (_, i) => {
-        const a = (i * Math.PI) / 5 - Math.PI / 2;
-        const rad = i % 2 === 0 ? s : s * 0.4;
-        return `${rad * Math.cos(a)},${rad * Math.sin(a)}`;
-      }).join(' ');
-      return `<polygon points="${pts}" fill="none" stroke="${color}" stroke-width="1.5"/>`;
-    }
-    case 'petal':
-      return `<ellipse cx="0" cy="${-s * 0.5}" rx="${s * 0.3}" ry="${s * 0.7}" fill="none" stroke="${color}" stroke-width="1.5"/>`;
-    default:
-      return '';
+function generatePolygonPoints(sides: number, r: number): string {
+  const pts: string[] = [];
+  for (let i = 0; i < sides; i++) {
+    const a = (i * 2 * Math.PI) / sides - Math.PI / 2;
+    pts.push(`${r * Math.cos(a)},${r * Math.sin(a)}`);
   }
+  return pts.join(' ');
+}
+
+function generateStarPoints(points: number, outerR: number): string {
+  const innerR = outerR * 0.4;
+  const pts: string[] = [];
+  for (let i = 0; i < points * 2; i++) {
+    const a = (i * Math.PI) / points - Math.PI / 2;
+    const r = i % 2 === 0 ? outerR : innerR;
+    pts.push(`${r * Math.cos(a)},${r * Math.sin(a)}`);
+  }
+  return pts.join(' ');
 }
 
 export default function MandalaCreator() {
-  const [symmetry, setSymmetry] = useState(8);
-  const [rings, setRings] = useState(3);
-  const [rotationOffset, setRotationOffset] = useState(0);
-  const [selectedShape, setSelectedShape] = useState<ShapeType>('circle');
-  const [paletteIdx, setPaletteIdx] = useState(0);
-  const [shapes, setShapes] = useState<PlacedShape[]>(() => generateDefaultMandala());
   const svgRef = useRef<SVGSVGElement>(null);
+  const [symmetry, setSymmetry] = useState(8);
+  const [layerCount, setLayerCount] = useState(1);
+  const [rotationOffset, setRotationOffset] = useState(0);
+  const [mirrorSector, setMirrorSector] = useState(true);
+  const [palette, setPalette] = useState<PaletteKey>('islamic');
+  const [sectorShapes, setSectorShapes] = useState<SectorShape[]>([]);
+  const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null);
+  const [activeShapeType, setActiveShapeType] = useState<SectorShapeType>('circle');
+  const [showGuides, setShowGuides] = useState(true);
 
-  const palette = PALETTES[paletteIdx];
-  const viewSize = 600;
-  const center = viewSize / 2;
+  const colors = PALETTES[palette].colors;
+  const cx = 300, cy = 300;
+  const maxR = 250;
+  const sectorAngle = (2 * Math.PI) / symmetry;
 
-  function generateDefaultMandala(): PlacedShape[] {
-    const defaults: PlacedShape[] = [];
-    let id = 0;
-    for (let ring = 1; ring <= 3; ring++) {
-      defaults.push({
-        id: `s${id++}`,
-        type: ring === 1 ? 'petal' : ring === 2 ? 'circle' : 'triangle',
-        distance: ring * 55,
-        angle: 0,
-        size: 20 - ring * 3,
-        rotation: 0,
-      });
+  const selectedShape = sectorShapes.find(s => s.id === selectedShapeId);
+
+  const addSectorShape = useCallback(() => {
+    const id = `ms-${nextShapeId++}`;
+    const newShape: SectorShape = {
+      id,
+      type: activeShapeType,
+      distance: 100 + Math.random() * 80,
+      angle: sectorAngle * (0.2 + Math.random() * 0.6),
+      size: 12,
+      sides: 6,
+      rotation: 0,
+      colorIndex: Math.floor(Math.random() * colors.length),
+      fill: false,
+    };
+    setSectorShapes(prev => [...prev, newShape]);
+    setSelectedShapeId(id);
+  }, [activeShapeType, sectorAngle, colors.length]);
+
+  const updateSectorShape = useCallback((id: string, updates: Partial<SectorShape>) => {
+    setSectorShapes(prev => prev.map(s => s.id === id ? { ...s, ...updates } : s));
+  }, []);
+
+  const deleteSectorShape = useCallback((id: string) => {
+    setSectorShapes(prev => prev.filter(s => s.id !== id));
+    if (selectedShapeId === id) setSelectedShapeId(null);
+  }, [selectedShapeId]);
+
+  const renderSingleShape = (shape: SectorShape, color: string, key: string, px: number, py: number) => {
+    const fillColor = shape.fill ? color : 'none';
+    const transform = `translate(${px}, ${py}) rotate(${shape.rotation})`;
+
+    if (shape.type === 'circle') {
+      return <circle key={key} cx={0} cy={0} r={shape.size} fill={fillColor} stroke={color} strokeWidth={1.5} transform={transform} />;
+    } else if (shape.type === 'polygon') {
+      return <polygon key={key} points={generatePolygonPoints(shape.sides, shape.size)} fill={fillColor} stroke={color} strokeWidth={1.5} transform={transform} />;
+    } else if (shape.type === 'star') {
+      return <polygon key={key} points={generateStarPoints(shape.sides, shape.size)} fill={fillColor} stroke={color} strokeWidth={1.5} transform={transform} />;
     }
-    return defaults;
-  }
-
-  const addShape = useCallback(() => {
-    setShapes((prev) => [
-      ...prev,
-      {
-        id: `s${Date.now()}`,
-        type: selectedShape,
-        distance: 80,
-        angle: 0,
-        size: 15,
-        rotation: 0,
-      },
-    ]);
-  }, [selectedShape]);
-
-  const removeShape = useCallback((id: string) => {
-    setShapes((prev) => prev.filter((s) => s.id !== id));
-  }, []);
-
-  const updateShape = useCallback((id: string, field: keyof PlacedShape, value: number | string) => {
-    setShapes((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, [field]: value } : s))
-    );
-  }, []);
-
-  const clearAll = () => setShapes([]);
-
-  const renderMandala = () => {
-    const elements: string[] = [];
-    const baseOffset = (rotationOffset * Math.PI) / 180;
-
-    shapes.forEach((shape, shapeIdx) => {
-      const color = palette.colors[shapeIdx % palette.colors.length];
-
-      for (let ring = 0; ring < rings; ring++) {
-        const ringScale = 1 + ring * 0.3;
-        const ringRotation = ring * baseOffset;
-        const dist = shape.distance * ringScale;
-
-        for (let i = 0; i < symmetry; i++) {
-          const sectorAngle = (2 * Math.PI * i) / symmetry + ringRotation;
-          const totalAngle = sectorAngle + (shape.angle * Math.PI) / 180;
-          const x = center + dist * Math.cos(totalAngle);
-          const y = center + dist * Math.sin(totalAngle);
-          const rotDeg = (totalAngle * 180) / Math.PI + shape.rotation;
-
-          elements.push(
-            `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rotDeg.toFixed(1)})">${renderShape(
-              shape.type,
-              shape.size,
-              color
-            )}</g>`
-          );
-        }
-      }
-    });
-
-    return elements.join('\n');
+    return null;
   };
 
+  const mandalaElements = useMemo(() => {
+    const elements: React.ReactNode[] = [];
+
+    if (showGuides) {
+      for (let i = 0; i < symmetry; i++) {
+        const angle = i * sectorAngle;
+        const ex = cx + maxR * Math.cos(angle);
+        const ey = cy + maxR * Math.sin(angle);
+        elements.push(
+          <line key={`guide-${i}`} x1={cx} y1={cy} x2={ex} y2={ey} stroke="hsl(43, 74%, 49%)" strokeWidth={0.5} opacity={0.15} />
+        );
+      }
+      elements.push(
+        <circle key="guide-outer" cx={cx} cy={cy} r={maxR} fill="none" stroke="hsl(43, 74%, 49%)" strokeWidth={0.5} opacity={0.15} />
+      );
+      for (let ring = 1; ring <= 3; ring++) {
+        elements.push(
+          <circle key={`guide-ring-${ring}`} cx={cx} cy={cy} r={(maxR / 4) * ring} fill="none" stroke="hsl(43, 74%, 49%)" strokeWidth={0.3} opacity={0.1} strokeDasharray="4 4" />
+        );
+      }
+
+      const sectorHighlightPath = `M ${cx} ${cy} L ${cx + maxR} ${cy} A ${maxR} ${maxR} 0 0 1 ${cx + maxR * Math.cos(sectorAngle)} ${cy + maxR * Math.sin(sectorAngle)} Z`;
+      elements.push(
+        <path key="sector-highlight" d={sectorHighlightPath} fill="hsl(43, 74%, 49%)" opacity={0.04} stroke="hsl(43, 74%, 49%)" strokeWidth={1} strokeOpacity={0.3} />
+      );
+    }
+
+    for (let layer = 0; layer < layerCount; layer++) {
+      const layerRotDeg = layer * rotationOffset;
+      const layerRotRad = (layerRotDeg * Math.PI) / 180;
+      const layerScale = layerCount > 1 ? 1 - layer * (0.3 / layerCount) : 1;
+
+      for (const shape of sectorShapes) {
+        const color = colors[(shape.colorIndex + layer) % colors.length];
+        const scaledDistance = shape.distance * layerScale;
+        const scaledSize = shape.size * layerScale;
+        const layeredShape = { ...shape, size: scaledSize };
+
+        for (let i = 0; i < symmetry; i++) {
+          const foldAngle = i * sectorAngle + layerRotRad;
+
+          const normalAngle = foldAngle + shape.angle;
+          const px = cx + scaledDistance * Math.cos(normalAngle);
+          const py = cy + scaledDistance * Math.sin(normalAngle);
+          elements.push(renderSingleShape(layeredShape, color, `${shape.id}-L${layer}-fold-${i}`, px, py));
+
+          if (mirrorSector) {
+            const mirrorAngle = foldAngle + (sectorAngle - shape.angle);
+            const mx = cx + scaledDistance * Math.cos(mirrorAngle);
+            const my = cy + scaledDistance * Math.sin(mirrorAngle);
+            elements.push(renderSingleShape(
+              { ...layeredShape, rotation: -shape.rotation },
+              color,
+              `${shape.id}-L${layer}-mirror-${i}`,
+              mx,
+              my
+            ));
+          }
+        }
+      }
+    }
+
+    elements.push(
+      <circle key="center-dot" cx={cx} cy={cy} r={4} fill={colors[0]} opacity={0.8} />
+    );
+
+    return elements;
+  }, [symmetry, layerCount, rotationOffset, sectorShapes, mirrorSector, colors, showGuides, sectorAngle]);
+
+  const shapeTools: { type: SectorShapeType; icon: typeof Circle; label: string }[] = [
+    { type: 'circle', icon: Circle, label: 'Circle' },
+    { type: 'polygon', icon: Pentagon, label: 'Polygon' },
+    { type: 'star', icon: Star, label: 'Star' },
+  ];
+
   return (
-    <div className="min-h-screen bg-background pb-24">
-      <div className="max-w-7xl mx-auto px-4 pt-8">
-        <Link href="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-8 group">
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span className="font-serif uppercase tracking-widest text-sm">Home</span>
-        </Link>
-
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-8">
-          <h1 className="text-3xl md:text-5xl font-display text-primary mb-2">Mandala Creator</h1>
-          <p className="text-muted-foreground text-sm">Place GEA primitives with radial symmetry to compose mandalas</p>
-        </motion.div>
-
-        <div className="grid lg:grid-cols-[1fr_380px] gap-6">
-          <div className="glass-panel rounded-2xl p-4 border border-border/50 flex items-center justify-center">
-            <svg
-              ref={svgRef}
-              viewBox={`0 0 ${viewSize} ${viewSize}`}
-              className="w-full max-w-[600px] aspect-square"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <rect width={viewSize} height={viewSize} fill="hsl(230, 45%, 6%)" />
-              <circle cx={center} cy={center} r="3" fill="hsl(43, 74%, 49%)" opacity="0.5" />
-              {Array.from({ length: rings }, (_, i) => {
-                const maxDist = Math.max(...shapes.map((s) => s.distance), 60);
-                const rd = maxDist * (1 + i * 0.3);
-                return (
-                  <circle
-                    key={i}
-                    cx={center}
-                    cy={center}
-                    r={rd}
-                    fill="none"
-                    stroke="hsla(43, 74%, 49%, 0.1)"
-                    strokeWidth="0.5"
-                    strokeDasharray="4 4"
-                  />
-                );
-              })}
-              <g dangerouslySetInnerHTML={{ __html: renderMandala() }} />
-            </svg>
+    <div className="min-h-screen bg-background pt-14">
+      <NavBar />
+      <div className="flex flex-col lg:flex-row h-[calc(100vh-3.5rem)]">
+        <div className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 relative">
+          <div className="absolute top-4 left-4 md:top-8 md:left-8 flex gap-2 z-10">
+            <ExportButton svgRef={svgRef} filename="mandala" />
           </div>
 
-          <div className="glass-panel rounded-2xl p-5 border border-border/50 overflow-y-auto max-h-[80vh] space-y-5">
-            <div>
-              <h3 className="font-serif text-primary uppercase tracking-widest text-xs mb-3">Symmetry</h3>
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-primary bg-primary/10 px-2 py-1 rounded text-sm w-12 text-center">{symmetry}</span>
-                <Slider min={2} max={24} step={1} value={[symmetry]} onValueChange={(v) => setSymmetry(v[0])} />
-              </div>
-            </div>
+          <div className="w-full max-w-[600px] aspect-square">
+            <svg
+              ref={svgRef}
+              width="100%"
+              height="100%"
+              viewBox="0 0 600 600"
+              className="rounded-2xl border border-primary/20 bg-background/80"
+            >
+              {mandalaElements}
+            </svg>
+          </div>
+        </div>
 
-            <div>
-              <h3 className="font-serif text-primary uppercase tracking-widest text-xs mb-3">Rings</h3>
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-primary bg-primary/10 px-2 py-1 rounded text-sm w-12 text-center">{rings}</span>
-                <Slider min={1} max={6} step={1} value={[rings]} onValueChange={(v) => setRings(v[0])} />
-              </div>
-            </div>
+        <div className="w-full lg:w-[360px] glass-panel border-l border-primary/20 overflow-y-auto p-6 flex flex-col gap-6">
+          <div>
+            <h2 className="text-2xl font-display text-primary mb-2">Mandala Creator</h2>
+            <p className="text-sm text-muted-foreground">Place shapes in one sector — they replicate automatically around the center with radial symmetry.</p>
+          </div>
 
-            <div>
-              <h3 className="font-serif text-primary uppercase tracking-widest text-xs mb-3">Ring Rotation Offset</h3>
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-primary bg-primary/10 px-2 py-1 rounded text-sm w-12 text-center">{rotationOffset}°</span>
-                <Slider min={0} max={90} step={1} value={[rotationOffset]} onValueChange={(v) => setRotationOffset(v[0])} />
-              </div>
+          <div className="space-y-1">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Symmetry Folds</span>
+              <span className="text-primary font-mono">{symmetry}</span>
             </div>
+            <Slider min={3} max={24} step={1} value={[symmetry]} onValueChange={([v]) => setSymmetry(v)} />
+          </div>
 
-            <div>
-              <h3 className="font-serif text-primary uppercase tracking-widest text-xs mb-3">Color Palette</h3>
-              <div className="grid grid-cols-2 gap-2">
-                {PALETTES.map((p, i) => (
+          <div className="space-y-1">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Layer Count</span>
+              <span className="text-primary font-mono">{layerCount}</span>
+            </div>
+            <Slider min={1} max={6} step={1} value={[layerCount]} onValueChange={([v]) => setLayerCount(v)} />
+          </div>
+
+          <div className="space-y-1">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Rotation Offset per Layer</span>
+              <span className="text-primary font-mono">{rotationOffset}°</span>
+            </div>
+            <Slider min={0} max={45} step={1} value={[rotationOffset]} onValueChange={([v]) => setRotationOffset(v)} />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label className="flex items-center gap-2 text-sm cursor-pointer">
+              <input type="checkbox" checked={mirrorSector} onChange={e => setMirrorSector(e.target.checked)} className="accent-primary" />
+              <span className="text-muted-foreground">Mirror within each sector</span>
+            </label>
+            <label className="flex items-center gap-2 text-sm cursor-pointer">
+              <input type="checkbox" checked={showGuides} onChange={e => setShowGuides(e.target.checked)} className="accent-primary" />
+              <span className="text-muted-foreground">Show sector guides</span>
+            </label>
+          </div>
+
+          <div>
+            <span className="text-xs font-serif uppercase tracking-widest text-primary/80 mb-3 block">Color Palette</span>
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(PALETTES) as PaletteKey[]).map(key => (
+                <button
+                  key={key}
+                  onClick={() => setPalette(key)}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all ${
+                    palette === key
+                      ? 'bg-primary/20 text-primary border border-primary/30'
+                      : 'bg-white/5 text-muted-foreground hover:text-foreground border border-transparent'
+                  }`}
+                >
+                  <div className="flex -space-x-1">
+                    {PALETTES[key].colors.slice(0, 3).map((c, i) => (
+                      <span key={i} className="w-3 h-3 rounded-full border border-black/30" style={{ backgroundColor: c }} />
+                    ))}
+                  </div>
+                  {PALETTES[key].name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="border-t border-primary/10 pt-4">
+            <h3 className="text-xs font-serif uppercase tracking-widest text-primary/80 mb-3">Sector Shapes</h3>
+            <div className="flex flex-wrap gap-2 mb-3">
+              {shapeTools.map(tool => {
+                const Icon = tool.icon;
+                return (
                   <button
-                    key={i}
-                    onClick={() => setPaletteIdx(i)}
-                    className={`p-2 rounded-lg border text-xs transition-all ${
-                      paletteIdx === i ? 'border-primary bg-primary/10' : 'border-border/50 hover:border-foreground/30'
+                    key={tool.type}
+                    onClick={() => setActiveShapeType(tool.type)}
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-all ${
+                      activeShapeType === tool.type
+                        ? 'bg-primary/20 text-primary border border-primary/30'
+                        : 'bg-white/5 text-muted-foreground border border-transparent'
                     }`}
                   >
-                    <div className="flex gap-1 mb-1 justify-center">
-                      {p.colors.map((c, j) => (
-                        <div key={j} className="w-4 h-4 rounded-full" style={{ background: c }} />
-                      ))}
-                    </div>
-                    <span className="text-muted-foreground">{p.name}</span>
+                    <Icon className="w-3.5 h-3.5" />
+                    {tool.label}
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
+            <button
+              onClick={addSectorShape}
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary/15 text-primary border border-primary/30 hover:bg-primary/25 transition-colors text-sm font-medium"
+            >
+              <Plus className="w-4 h-4" />
+              Place {activeShapeType.charAt(0).toUpperCase() + activeShapeType.slice(1)} in Sector
+            </button>
+          </div>
 
-            <div className="border-t border-border/50 pt-4">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-serif text-primary uppercase tracking-widest text-xs">Elements</h3>
-                <div className="flex gap-1">
-                  <select
-                    value={selectedShape}
-                    onChange={(e) => setSelectedShape(e.target.value as ShapeType)}
-                    className="bg-background border border-border rounded px-2 py-1 text-xs text-foreground"
-                  >
-                    {SHAPE_OPTIONS.map((s) => (
-                      <option key={s.type} value={s.type}>
-                        {s.symbol} {s.label}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    onClick={addShape}
-                    className="p-1.5 rounded border border-primary/40 text-primary hover:bg-primary/10 transition-colors"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                  </button>
+          {sectorShapes.length > 0 && (
+            <div className="flex flex-col gap-1 max-h-32 overflow-y-auto">
+              {sectorShapes.map(s => (
+                <button
+                  key={s.id}
+                  onClick={() => setSelectedShapeId(s.id)}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded text-sm text-left transition-colors ${
+                    s.id === selectedShapeId ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-white/5'
+                  }`}
+                >
+                  <span className="w-3 h-3 rounded-full" style={{ backgroundColor: colors[s.colorIndex % colors.length] }} />
+                  <span className="capitalize">{s.type}</span>
+                  <span className="text-xs text-muted-foreground ml-auto">×{mirrorSector ? symmetry * 2 : symmetry}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {selectedShape && (
+            <div className="flex flex-col gap-4 border-t border-primary/10 pt-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-serif uppercase tracking-widest text-primary/80">Shape Properties</h3>
+                <button
+                  onClick={() => deleteSectorShape(selectedShape.id)}
+                  className="p-1.5 rounded text-destructive hover:bg-destructive/10 transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Distance from Center</span>
+                  <span className="text-primary font-mono">{Math.round(selectedShape.distance)}</span>
+                </div>
+                <Slider min={10} max={maxR - 10} step={1} value={[selectedShape.distance]} onValueChange={([v]) => updateSectorShape(selectedShape.id, { distance: v })} />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Position in Sector</span>
+                  <span className="text-primary font-mono">{(selectedShape.angle / sectorAngle * 100).toFixed(0)}%</span>
+                </div>
+                <Slider min={0.02} max={sectorAngle - 0.02} step={0.01} value={[selectedShape.angle]} onValueChange={([v]) => updateSectorShape(selectedShape.id, { angle: v })} />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Size</span>
+                  <span className="text-primary font-mono">{Math.round(selectedShape.size)}</span>
+                </div>
+                <Slider min={3} max={50} step={1} value={[selectedShape.size]} onValueChange={([v]) => updateSectorShape(selectedShape.id, { size: v })} />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Rotation</span>
+                  <span className="text-primary font-mono">{Math.round(selectedShape.rotation)}°</span>
+                </div>
+                <Slider min={0} max={360} step={1} value={[selectedShape.rotation]} onValueChange={([v]) => updateSectorShape(selectedShape.id, { rotation: v })} />
+              </div>
+
+              {(selectedShape.type === 'polygon' || selectedShape.type === 'star') && (
+                <div className="space-y-1">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">{selectedShape.type === 'star' ? 'Points' : 'Sides'}</span>
+                    <span className="text-primary font-mono">{selectedShape.sides}</span>
+                  </div>
+                  <Slider min={3} max={16} step={1} value={[selectedShape.sides]} onValueChange={([v]) => updateSectorShape(selectedShape.id, { sides: v })} />
+                </div>
+              )}
+
+              <div>
+                <span className="text-sm text-muted-foreground block mb-2">Color</span>
+                <div className="flex flex-wrap gap-2">
+                  {colors.map((c, i) => (
+                    <button
+                      key={i}
+                      onClick={() => updateSectorShape(selectedShape.id, { colorIndex: i })}
+                      className={`w-7 h-7 rounded-full border-2 transition-all ${
+                        selectedShape.colorIndex === i ? 'border-white scale-110' : 'border-transparent'
+                      }`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
                 </div>
               </div>
 
-              <div className="space-y-3">
-                {shapes.map((shape, idx) => (
-                  <div key={shape.id} className="p-3 rounded-lg bg-background border border-border/50">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full" style={{ background: palette.colors[idx % palette.colors.length] }} />
-                        <select
-                          value={shape.type}
-                          onChange={(e) => updateShape(shape.id, 'type', e.target.value)}
-                          className="bg-transparent border-none text-xs text-foreground font-serif"
-                        >
-                          {SHAPE_OPTIONS.map((s) => (
-                            <option key={s.type} value={s.type}>{s.label}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <button onClick={() => removeShape(shape.id)} className="text-muted-foreground hover:text-red-400 transition-colors">
-                        <Minus className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[0.6rem] text-muted-foreground w-14">Distance</span>
-                        <Slider min={10} max={250} step={5} value={[shape.distance]} onValueChange={(v) => updateShape(shape.id, 'distance', v[0])} />
-                        <span className="text-[0.6rem] text-primary font-mono w-8">{shape.distance}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[0.6rem] text-muted-foreground w-14">Size</span>
-                        <Slider min={3} max={50} step={1} value={[shape.size]} onValueChange={(v) => updateShape(shape.id, 'size', v[0])} />
-                        <span className="text-[0.6rem] text-primary font-mono w-8">{shape.size}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[0.6rem] text-muted-foreground w-14">Angle</span>
-                        <Slider min={0} max={360} step={5} value={[shape.angle]} onValueChange={(v) => updateShape(shape.id, 'angle', v[0])} />
-                        <span className="text-[0.6rem] text-primary font-mono w-8">{shape.angle}°</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[0.6rem] text-muted-foreground w-14">Rotate</span>
-                        <Slider min={0} max={360} step={5} value={[shape.rotation]} onValueChange={(v) => updateShape(shape.id, 'rotation', v[0])} />
-                        <span className="text-[0.6rem] text-primary font-mono w-8">{shape.rotation}°</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={selectedShape.fill}
+                  onChange={e => updateSectorShape(selectedShape.id, { fill: e.target.checked })}
+                  className="accent-primary"
+                />
+                <span className="text-muted-foreground">Fill shape</span>
+              </label>
             </div>
-
-            <div className="flex flex-wrap gap-2 pt-4 border-t border-border/50">
-              <button
-                onClick={() => svgRef.current && exportSVG(svgRef.current, 'mandala')}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-border rounded-lg text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
-              >
-                <Download className="w-3 h-3" /> SVG
-              </button>
-              <button
-                onClick={() => svgRef.current && exportPNG(svgRef.current, 'mandala')}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-border rounded-lg text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
-              >
-                <Download className="w-3 h-3" /> PNG
-              </button>
-              <button
-                onClick={clearAll}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-red-700/40 rounded-lg text-red-400 hover:bg-red-900/20 transition-colors ml-auto"
-              >
-                <Trash2 className="w-3 h-3" /> Clear All
-              </button>
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

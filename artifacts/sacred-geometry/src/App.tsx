@@ -7,6 +7,7 @@ import Home from "@/pages/Home";
 import TraditionDetail from "@/pages/TraditionDetail";
 import PatternSandbox from "@/pages/PatternSandbox";
 import GEACalculator from "@/pages/GEACalculator";
+import ShapePlayground from "@/pages/ShapePlayground";
 import MandalaCreator from "@/pages/MandalaCreator";
 import CulturalMotifs from "@/pages/CulturalMotifs";
 import ImageAnalysis from "@/pages/ImageAnalysis";
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/tradition/:id" component={TraditionDetail} />
       <Route path="/pattern/:id" component={PatternSandbox} />
       <Route path="/gea-calculator" component={GEACalculator} />
+      <Route path="/playground" component={ShapePlayground} />
       <Route path="/mandala" component={MandalaCreator} />
       <Route path="/motifs" component={CulturalMotifs} />
       <Route path="/image-analysis" component={ImageAnalysis} />
