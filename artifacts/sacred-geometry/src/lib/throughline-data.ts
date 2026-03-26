@@ -76,6 +76,7 @@ export const SHAPE_THROUGHLINES: ShapeThroughline[] = [
       { name: 'Translate', description: 'Creates friezes, borders, zigzag patterns', mathLatex: 'T(d) = P + \\vec{d}' },
       { name: 'Reflect', description: 'Creates bilateral symmetry, mirror patterns', mathLatex: 'M_x(x,y) = (x, -y)' },
       { name: 'Scale', description: 'Creates similar figures, nested triangles, fractals (Sierpinski)', mathLatex: 'S(k) = k \\cdot P' },
+      { name: 'Combine', description: 'Rotate + translate creates frieze patterns; rotate + scale creates fractal trees', mathLatex: 'T \\circ R(\\theta) \\circ S(k)' },
     ],
   },
   {
@@ -104,6 +105,7 @@ export const SHAPE_THROUGHLINES: ShapeThroughline[] = [
       { name: 'Translate', description: 'Creates bead chains, dotted lines, orbits', mathLatex: 'C(t) = C_0 + t\\vec{v}' },
       { name: 'Reflect', description: 'Creates vesica piscis, yin-yang, overlapping regions', mathLatex: '\\text{Intersection area} = 2r^2 \\cos^{-1}\\left(\\frac{d}{2r}\\right) - \\frac{d}{2}\\sqrt{4r^2-d^2}' },
       { name: 'Scale', description: 'Creates concentric circles, target patterns, tree rings', mathLatex: 'r_n = r_0 \\cdot k^n' },
+      { name: 'Combine', description: 'Translate + scale creates Apollonian gaskets; rotate + reflect creates rose windows', mathLatex: 'R(\\theta) \\circ M \\circ S(k)' },
     ],
   },
   {
@@ -132,6 +134,7 @@ export const SHAPE_THROUGHLINES: ShapeThroughline[] = [
       { name: 'Translate', description: 'Creates grids, graph paper, city blocks', mathLatex: 'T_{(s,0)} \\circ T_{(0,s)} \\to \\text{grid}' },
       { name: 'Reflect', description: 'Creates checkerboard patterns, alternating fills', mathLatex: 'M \\circ T \\to \\text{glide reflection}' },
       { name: 'Scale', description: 'Creates nested squares, Mondrian compositions', mathLatex: 's_n = s_0 / 2^n' },
+      { name: 'Combine', description: 'Rotate + reflect creates Islamic 8-star tessellations; translate + rotate creates pinwheel tiling', mathLatex: 'R_{45°} \\circ M \\circ T \\to p4m' },
     ],
   },
   {
@@ -160,6 +163,7 @@ export const SHAPE_THROUGHLINES: ShapeThroughline[] = [
       { name: 'Translate', description: 'Creates wave patterns, meanders, serpentine forms', mathLatex: 'y = A\\sin(\\omega x + \\phi)' },
       { name: 'Reflect', description: 'Creates S-curves, yin-yang, double helix', mathLatex: 'r_1 = ae^{b\\theta}, \\; r_2 = ae^{-b\\theta}' },
       { name: 'Scale', description: 'Creates fractal spirals, self-similar growth patterns', mathLatex: 'r_n = \\phi^n' },
+      { name: 'Combine', description: 'Rotate + translate creates helices; reflect + scale creates double spirals (DNA)', mathLatex: '\\vec{r}(t) = (r\\cos t, r\\sin t, ct)' },
     ],
   },
   {
@@ -188,6 +192,7 @@ export const SHAPE_THROUGHLINES: ShapeThroughline[] = [
       { name: 'Translate', description: 'Creates hatching, parallel lines, ruled surfaces', mathLatex: 'y_k = y_0 + kd' },
       { name: 'Reflect', description: 'Creates crosses, X shapes, bilateral axes', mathLatex: 'L \\cup M_y(L) = \\text{cross}' },
       { name: 'Scale', description: 'Creates perspective convergence, vanishing points', mathLatex: 'l_n = l_0 \\cdot r^n \\to 0' },
+      { name: 'Combine', description: 'Rotate + translate creates helical paths; reflect + translate creates herringbone patterns', mathLatex: 'T_{\\vec{d}} \\circ R(\\theta) \\to \\text{helix}' },
     ],
   },
   {
@@ -216,6 +221,7 @@ export const SHAPE_THROUGHLINES: ShapeThroughline[] = [
       { name: 'Translate', description: 'Creates trajectories, particle paths, dotted lines', mathLatex: 'P(t) = P_0 + \\vec{v}t' },
       { name: 'Reflect', description: 'Creates symmetric pairs, dipoles', mathLatex: 'P\' = 2M - P' },
       { name: 'Scale', description: 'Creates concentric point sets, Cantor dust, fractals', mathLatex: '\\text{Cantor set: remove middle } 1/3' },
+      { name: 'Combine', description: 'Rotate + translate creates lattice patterns; all four create wallpaper groups', mathLatex: '\\text{17 wallpaper groups}' },
     ],
   },
   {
@@ -244,6 +250,7 @@ export const SHAPE_THROUGHLINES: ShapeThroughline[] = [
       { name: 'Translate', description: 'Creates arcades, aqueducts, repeated arches', mathLatex: 'A_k = A_0 + k \\cdot \\text{span}' },
       { name: 'Reflect', description: 'Creates ogee arches, vesica piscis openings', mathLatex: 'A \\cup M_x(A) = \\text{ogee}' },
       { name: 'Scale', description: 'Creates nested arches, diminishing perspective arcades', mathLatex: 'R_k = R_0 \\cdot \\rho^k' },
+      { name: 'Combine', description: 'Translate + reflect creates gothic arcades; rotate creates domed intersections', mathLatex: 'T \\circ M \\circ R \\to \\text{fan vault}' },
     ],
   },
 ];
