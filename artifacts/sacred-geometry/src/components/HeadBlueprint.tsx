@@ -3,11 +3,32 @@ import type { FaceParams } from '@/lib/face-geometry';
 import { buildFaceGeometry } from '@/lib/face-geometry';
 import { exportSVG, exportPNG } from '@/lib/export-utils';
 
-const GOLD = 'hsl(43, 74%, 49%)';
-const GOLD_FAINT = 'hsla(43, 74%, 49%, 0.15)';
-const GOLD_MED = 'hsla(43, 74%, 49%, 0.4)';
 const WHITE = 'hsla(0, 0%, 90%, 0.7)';
 const BG = 'hsl(222, 47%, 8%)';
+
+function hslToComponents(hsl: string): { h: number; s: number; l: number } | null {
+  const match = hsl.match(/hsl\((\d+),\s*(\d+)%?,\s*(\d+)%?\)/);
+  if (!match) return null;
+  return { h: parseInt(match[1]), s: parseInt(match[2]), l: parseInt(match[3]) };
+}
+
+function accentFaint(accent: string): string {
+  const c = hslToComponents(accent);
+  if (!c) return 'hsla(43, 74%, 49%, 0.15)';
+  return `hsla(${c.h}, ${c.s}%, ${c.l}%, 0.15)`;
+}
+
+function accentMed(accent: string): string {
+  const c = hslToComponents(accent);
+  if (!c) return 'hsla(43, 74%, 49%, 0.4)';
+  return `hsla(${c.h}, ${c.s}%, ${c.l}%, 0.4)`;
+}
+
+function accentDim(accent: string): string {
+  const c = hslToComponents(accent);
+  if (!c) return 'hsla(43, 74%, 49%, 0.08)';
+  return `hsla(${c.h}, ${c.s}%, ${c.l}%, 0.08)`;
+}
 
 function toSvgCoord(x: number, y: number, w: number, h: number): [number, number] {
   const cx = w / 2;
@@ -26,6 +47,10 @@ export default function HeadBlueprint({
   const svgRef = useRef<SVGSVGElement>(null);
   const w = 400;
   const h = 520;
+  const accent = params.style.accentColor;
+  const aFaint = accentFaint(accent);
+  const aMed = accentMed(accent);
+  const aDim = accentDim(accent);
   const primitives = useMemo(() => buildFaceGeometry(params), [params]);
 
   const shapes = useMemo(() => {
@@ -38,12 +63,12 @@ export default function HeadBlueprint({
       if (prim.id.includes('pupil')) color = 'hsla(220, 30%, 40%, 0.8)';
       else if (prim.id.includes('eyeball')) color = 'hsla(0, 0%, 90%, 0.5)';
       else if (prim.id.includes('lip')) color = 'hsla(0, 25%, 50%, 0.6)';
-      else if (prim.id.includes('brow')) color = GOLD_MED;
+      else if (prim.id.includes('brow')) color = aMed;
       else if (prim.id.includes('mouth-interior')) color = 'hsla(0, 20%, 15%, 0.6)';
 
       return { ...prim, sx, sy, rw, rh, strokeColor: color };
     });
-  }, [primitives, w, h]);
+  }, [primitives, w, h, aMed]);
 
   const handleExport = (format: 'svg' | 'png') => {
     if (!svgRef.current) return;
@@ -61,16 +86,16 @@ export default function HeadBlueprint({
       >
         {showGuides && (
           <g opacity="0.3">
-            <line x1={w / 2} y1="0" x2={w / 2} y2={h} stroke={GOLD_FAINT} strokeWidth="1" strokeDasharray="6 4" />
-            <line x1="0" y1={h / 3} x2={w} y2={h / 3} stroke={GOLD_FAINT} strokeWidth="1" strokeDasharray="6 4" />
-            <line x1="0" y1={(h * 2) / 3} x2={w} y2={(h * 2) / 3} stroke={GOLD_FAINT} strokeWidth="1" strokeDasharray="6 4" />
-            <line x1="0" y1={h / 2} x2={w} y2={h / 2} stroke={GOLD_FAINT} strokeWidth="0.5" strokeDasharray="3 3" />
+            <line x1={w / 2} y1="0" x2={w / 2} y2={h} stroke={aFaint} strokeWidth="1" strokeDasharray="6 4" />
+            <line x1="0" y1={h / 3} x2={w} y2={h / 3} stroke={aFaint} strokeWidth="1" strokeDasharray="6 4" />
+            <line x1="0" y1={(h * 2) / 3} x2={w} y2={(h * 2) / 3} stroke={aFaint} strokeWidth="1" strokeDasharray="6 4" />
+            <line x1="0" y1={h / 2} x2={w} y2={h / 2} stroke={aFaint} strokeWidth="0.5" strokeDasharray="3 3" />
 
             {[0.382, 0.618].map((r, i) => (
-              <line key={`gh-${i}`} x1="0" y1={h * r} x2={w} y2={h * r} stroke="hsla(43,74%,49%,0.08)" strokeWidth="0.5" strokeDasharray="2 4" />
+              <line key={`gh-${i}`} x1="0" y1={h * r} x2={w} y2={h * r} stroke={aDim} strokeWidth="0.5" strokeDasharray="2 4" />
             ))}
             {[0.382, 0.618].map((r, i) => (
-              <line key={`gv-${i}`} x1={w * r} y1="0" x2={w * r} y2={h} stroke="hsla(43,74%,49%,0.08)" strokeWidth="0.5" strokeDasharray="2 4" />
+              <line key={`gv-${i}`} x1={w * r} y1="0" x2={w * r} y2={h} stroke={aDim} strokeWidth="0.5" strokeDasharray="2 4" />
             ))}
           </g>
         )}
@@ -143,8 +168,8 @@ export default function HeadBlueprint({
 
         {showGuides && (
           <g>
-            <text x="8" y="16" fill={GOLD} fontSize="8" fontFamily="serif" opacity="0.4">BLUEPRINT</text>
-            <text x={w - 8} y={h - 8} fill={GOLD} fontSize="7" fontFamily="serif" opacity="0.3" textAnchor="end">
+            <text x="8" y="16" fill={accent} fontSize="8" fontFamily="serif" opacity="0.4">BLUEPRINT</text>
+            <text x={w - 8} y={h - 8} fill={accent} fontSize="7" fontFamily="serif" opacity="0.3" textAnchor="end">
               φ = 1.618
             </text>
           </g>

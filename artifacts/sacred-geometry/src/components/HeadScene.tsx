@@ -88,7 +88,27 @@ const WebGLFallback = (
   </div>
 );
 
+function useWebGLAvailable() {
+  try {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    return !!ctx;
+  } catch {
+    return false;
+  }
+}
+
 export default function HeadScene({ params }: { params: FaceParams }) {
+  const webglAvailable = useWebGLAvailable();
+
+  if (!webglAvailable) {
+    return (
+      <div className="w-full h-full rounded-xl overflow-hidden border border-white/10 bg-[hsl(222,47%,6%)]">
+        {WebGLFallback}
+      </div>
+    );
+  }
+
   return (
     <div className="w-full h-full rounded-xl overflow-hidden border border-white/10 bg-[hsl(222,47%,6%)]">
       <WebGLErrorBoundary fallback={WebGLFallback}>

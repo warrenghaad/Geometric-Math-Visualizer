@@ -137,6 +137,7 @@ export function buildFaceGeometry(params: FaceParams): FacePrimitive[] {
   const segs = segmentsForStyle(s);
   const wire = s.wireframe;
   const opa = s.opacity;
+  const accent = s.accentColor;
 
   const hw = lerp(0.7, 1.1, p.headWidth);
   const hh = lerp(0.9, 1.4, p.headHeight);
@@ -152,6 +153,7 @@ export function buildFaceGeometry(params: FaceParams): FacePrimitive[] {
     rotation: [0, 0, 0],
     scale: [hw, hh, headDepth],
     color: SKIN_BASE,
+    emissive: wire ? accent : undefined,
     opacity: opa,
     wireframe: wire,
     segments: segs,
@@ -170,6 +172,7 @@ export function buildFaceGeometry(params: FaceParams): FacePrimitive[] {
     rotation: [0, 0, 0],
     scale: [jawW, jawH, headDepth * 0.7],
     color: SKIN_BASE,
+    emissive: wire ? accent : undefined,
     opacity: opa,
     wireframe: wire,
     segments: segs,
@@ -231,6 +234,7 @@ export function buildFaceGeometry(params: FaceParams): FacePrimitive[] {
       rotation: [0, 0, side * lerp(0, 0.2, e.browFurrow)],
       scale: [eyeR * 1.6, 0.02, eyeR * 0.3],
       color: SKIN_DARK,
+      emissive: accent,
       opacity: opa,
       wireframe: wire,
       segments: Math.max(4, segs),
@@ -263,6 +267,7 @@ export function buildFaceGeometry(params: FaceParams): FacePrimitive[] {
     rotation: [Math.PI * 0.05, 0, 0],
     scale: [noseW, noseL, noseW * 0.7],
     color: SKIN_BASE,
+    emissive: wire ? accent : undefined,
     opacity: opa,
     wireframe: wire,
     segments: s.style === 'crystalline' ? 3 : Math.max(4, Math.round(segs * 0.6)),

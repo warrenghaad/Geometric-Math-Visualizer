@@ -48,6 +48,15 @@ const STYLES: { id: FaceStyle; label: string }[] = [
   { id: 'crystalline', label: 'Crystalline' },
 ];
 
+const ACCENT_COLORS: { label: string; value: string }[] = [
+  { label: 'Gold', value: 'hsl(43, 74%, 49%)' },
+  { label: 'Amber', value: 'hsl(30, 80%, 50%)' },
+  { label: 'Teal', value: 'hsl(175, 60%, 45%)' },
+  { label: 'Rose', value: 'hsl(340, 65%, 55%)' },
+  { label: 'Violet', value: 'hsl(270, 55%, 55%)' },
+  { label: 'Silver', value: 'hsl(220, 15%, 70%)' },
+];
+
 function CollapsibleSection({
   title,
   defaultOpen = true,
@@ -160,8 +169,32 @@ export default function FaceStudio() {
           </p>
         </motion.div>
 
-        <div className="flex flex-col lg:flex-row gap-4">
-          <div className="w-full lg:w-[260px] flex-shrink-0 space-y-3 order-2 lg:order-1">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4">
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="aspect-[4/3]">
+                <Suspense
+                  fallback={
+                    <div className="w-full h-full rounded-xl border border-white/10 bg-[hsl(222,47%,6%)] flex items-center justify-center">
+                      <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                    </div>
+                  }
+                >
+                  <HeadScene params={params} />
+                </Suspense>
+                <p className="text-center text-xs text-muted-foreground mt-1.5">
+                  Click and drag to orbit — scroll to zoom
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-xs font-serif uppercase tracking-widest text-primary/60 mb-2">2D Blueprint</h3>
+                <HeadBlueprint params={params} />
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-3">
             <div className="flex flex-wrap gap-1.5">
               {Object.entries(PRESETS).map(([id, preset]) => (
                 <button
@@ -241,31 +274,26 @@ export default function FaceStudio() {
                   />
                 </button>
               </div>
+
+              <div className="space-y-1.5">
+                <span className="text-[11px] text-muted-foreground">Accent Color</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {ACCENT_COLORS.map(ac => (
+                    <button
+                      key={ac.value}
+                      onClick={() => updateStyle({ accentColor: ac.value })}
+                      className={`w-7 h-7 rounded-lg border-2 transition-all ${
+                        params.style.accentColor === ac.value
+                          ? 'border-white/60 scale-110'
+                          : 'border-transparent hover:border-white/20'
+                      }`}
+                      style={{ backgroundColor: ac.value }}
+                      title={ac.label}
+                    />
+                  ))}
+                </div>
+              </div>
             </CollapsibleSection>
-          </div>
-
-          <div className="flex-1 min-w-0 order-1 lg:order-2">
-            <div className="aspect-[4/3] w-full">
-              <Suspense
-                fallback={
-                  <div className="w-full h-full rounded-xl border border-white/10 bg-[hsl(222,47%,6%)] flex items-center justify-center">
-                    <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                  </div>
-                }
-              >
-                <HeadScene params={params} />
-              </Suspense>
-            </div>
-            <p className="text-center text-xs text-muted-foreground mt-1.5">
-              Click and drag to orbit — scroll to zoom
-            </p>
-          </div>
-
-          <div className="w-full lg:w-[280px] flex-shrink-0 order-3">
-            <div className="sticky top-20">
-              <h3 className="text-xs font-serif uppercase tracking-widest text-primary/60 mb-2">2D Blueprint</h3>
-              <HeadBlueprint params={params} />
-            </div>
           </div>
         </div>
       </div>
