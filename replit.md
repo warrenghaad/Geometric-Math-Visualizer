@@ -25,7 +25,7 @@ Frontend-only React + Vite app at `artifacts/sacred-geometry/` that visualizes m
 - **Persian Girih**: Star polygon {n/k} patterns
 - **Mesopotamian Roots**: YBC 7289 tablet sqrt(2) approximation in base-60
 
-Key libraries: KaTeX (math formula rendering), Framer Motion (animations), wouter (routing), Tailwind CSS v4, @anthropic-ai/sdk (image analysis).
+Key libraries: KaTeX (math formula rendering), Framer Motion (animations), wouter (routing), Tailwind CSS v4, @anthropic-ai/sdk (image analysis), three + @react-three/fiber + @react-three/drei (3D face builder).
 Each pattern page has interactive SVG visualization + KaTeX formula + parameter sliders.
 The app is designed to expand to cover contemporary mathematics and global traditions over time.
 
@@ -35,6 +35,7 @@ The app is designed to expand to cover contemporary mathematics and global tradi
 - **Mandala Creator** (`/mandala`): Sector-based radial symmetry tool. Users place shapes (circles, polygons, stars) in one sector and the app replicates them across all symmetry folds (3-24) with optional mirroring. Controls for layer count (1-6), rotation offset per layer (0-45°). Per-shape controls for distance, position in sector, size, rotation, sides, color, and fill. Four tradition-inspired color palettes (Islamic, Persian, Hellenic, Mesopotamian).
 - **Cultural Motifs** (`/motifs`): Template library with parameterized motif generators — Islamic star-and-cross, Persian girih strapwork, Greek meander/key, Mesopotamian rosette. Each has sliders for repetitions, scale, line weight, and five color schemes.
 - **Geometric Throughline** (`/throughline`): Visualize how the same geometric primitive (Point, Line, Triangle, Circle, Square, Spiral, Arch) evolves across 7 civilizations (Nature, Mesopotamia, Egypt, Greece, Islamic, Gothic, Modern). Each civilization node shows an SVG preview of the permutation, KaTeX math formulas, scientific truths, and inventions enabled. Includes Dimensional Expansion tab (2D→3D transformations) and Transformations tab (rotate, translate, reflect, scale with formulas). Right sidebar shows Timeless/Ubiquitous/Evolving properties.
+- **Face Studio** (`/face-studio`): 3D parametric face builder using geometric primitives (spheres, cones, cylinders, ellipsoids). Dual view: interactive 3D scene (React Three Fiber with OrbitControls) and 2D orthographic SVG blueprint with golden-ratio construction guides. Collapsible panels for Proportions (13 sliders), Expressions (6 sliders), and Style (Cubist/Minimal/Organic/Crystalline + angularity/opacity/wireframe). Four presets (Default, Broad, Narrow, Elongated). Export blueprint as SVG/PNG.
 - **Image Analysis** (`/image-analysis`): Upload geometric images for AI vision analysis (powered by Anthropic Claude via Replit AI Integrations). Identifies symmetry groups, GEA primitives, tessellation types, ratios, and formulas displayed with KaTeX.
 
 ### GEA Engine
@@ -43,6 +44,9 @@ The app is designed to expand to cover contemporary mathematics and global tradi
 - `src/lib/export-utils.ts`: SVG and PNG download utilities.
 - `src/lib/throughline-data.ts`: Complete throughline dataset — 7 shapes × 7 civilizations with permutations, math (LaTeX), scientific truths, inventions, dimensional expansions, and transformations.
 - `src/lib/throughline-svg.ts`: SVG generators for each shape×civilization combination (~49) plus dimensional expansion previews.
+- `src/lib/face-geometry.ts`: Parametric face geometry engine — FaceParams (proportions, expressions, style), buildFaceGeometry() producing FacePrimitive array, PRESETS, applyPreset().
+- `src/components/HeadScene.tsx`: React Three Fiber 3D face renderer with declarative geometry, OrbitControls, grid floor, WebGL error boundary.
+- `src/components/HeadBlueprint.tsx`: 2D SVG orthographic blueprint of the face with golden ratio guides and export buttons.
 
 All creative tool pages share:
 - `NavBar` component (`src/components/NavBar.tsx`) — fixed top navigation bar

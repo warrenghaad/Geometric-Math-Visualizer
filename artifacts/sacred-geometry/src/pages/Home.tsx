@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'wouter';
 import { motion } from 'framer-motion';
 import { useTraditions } from '@/hooks/use-geometry-data';
-import { ChevronDown, ChevronRight, Shapes, Compass, Hexagon, Flower2, Grid3x3, ImageIcon, GitBranch } from 'lucide-react';
+import { ChevronDown, ChevronRight, Shapes, Compass, Hexagon, Flower2, Grid3x3, ImageIcon, GitBranch, User } from 'lucide-react';
 import { NavBar } from '@/components/NavBar';
 
 export default function Home() {
@@ -142,6 +142,7 @@ export default function Home() {
             { href: '/mandala', icon: Flower2, title: 'Mandala Creator', desc: 'Build radially symmetric mandalas with customizable symmetry, layers, and tradition-inspired color palettes.' },
             { href: '/motifs', icon: Hexagon, title: 'Cultural Motifs', desc: 'Explore and customize classic patterns: Islamic star-and-cross, Persian girih, Greek meander, and Mesopotamian rosette.' },
             { href: '/throughline', icon: GitBranch, title: 'Throughline', desc: 'See how the same shape evolves across civilizations — from nature through Mesopotamia, Egypt, Greece, Islam, Gothic, and modern times.' },
+            { href: '/face-studio', icon: User, title: 'Face Studio', desc: 'Build geometric portraits from primitives — adjust proportions, expressions, and style in an interactive 3D builder.' },
             { href: '/image-analysis', icon: ImageIcon, title: 'Image Analysis', desc: 'Upload a geometric image and let AI identify the symmetry groups, primitives, and formulas within.' },
           ].map((tool, idx) => (
             <motion.div
