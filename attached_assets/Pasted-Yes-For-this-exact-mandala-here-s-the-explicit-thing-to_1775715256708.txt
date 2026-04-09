@@ -1,0 +1,85 @@
+Yes. For this exact mandala, here’s the explicit thing to do:
+
+What to do first
+
+Do not copy all the lines.
+Treat it as:
+
+one repeated slice around a center
+
+This design is best understood as a 6-part radial system.
+
+⸻
+
+Your job by hand
+
+Pass 1: Find the skeleton
+	1.	Mark the center point.
+	2.	Draw the outer circle.
+	3.	Draw 6 main spokes from the center, evenly spaced.
+	4.	Ignore all little interior lines for now.
+	5.	Only identify 3 zones:
+	•	center hub
+	•	middle ring
+	•	outer flower/ring
+
+Pass 2: Isolate one slice
+	6.	Pick one 60-degree wedge only.
+	7.	In that wedge, label the biggest shapes:
+	•	one petal/arched block
+	•	one diamond/kite
+	•	one star point
+	•	one polygon segment
+	8.	Redraw only that wedge in simplified form.
+
+Pass 3: Repeat
+	9.	Rotate that wedge 5 more times around the center.
+	10.	Only after that, add the smaller internal divisions.
+
+⸻
+
+What to tell your app to do
+
+Use this exact instruction:
+
+Analyze this mandala as a 6-part radial structure.
+
+Return the breakdown in this order:
+	1.	Mark the exact center point.
+	2.	Mark the outer boundary circle.
+	3.	Draw the 6 main radial axes.
+	4.	Group the design into 3 concentric zones: center, middle ring, outer ring.
+	5.	Isolate one 60-degree wedge only.
+	6.	Reduce that wedge to its largest primitive shapes only.
+	7.	Name each primitive shape in the wedge.
+	8.	Show how that wedge repeats around the center.
+	9.	Create a simplified redraw with no decorative detail.
+	10.	Then create a second redraw adding the next layer of internal divisions.
+
+Important:
+	•	Do not begin by tracing every line.
+	•	Prioritize symmetry, repetition, and primitive shapes.
+	•	Show the construction from center outward.
+	•	Treat the image as one repeated unit, not as many unrelated shapes.—
+
+What you should be looking for
+
+When you study it, ask only these:
+	•	Where is the center?
+	•	What is the repeat unit?
+	•	What changes from center to edge?
+	•	Which lines are structural and which are just subdivisions?
+
+⸻
+
+The simplest success condition
+
+You understand it when you can do this:
+	1.	Draw the outer circle
+	2.	Draw the 6 spokes
+	3.	Draw one wedge
+	4.	Repeat it around the center
+
+If you can do that, the mandala has stopped being “complicated” and started being organized.
+
+Next, I can do the same thing for the Miles/Nefertiti portrait, with explicit breakdown instructions for planes, likeness, and expression.
