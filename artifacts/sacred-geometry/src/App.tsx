@@ -13,6 +13,7 @@ import CulturalMotifs from "@/pages/CulturalMotifs";
 import ImageAnalysis from "@/pages/ImageAnalysis";
 import Throughline from "@/pages/Throughline";
 import FaceStudio from "@/pages/FaceStudio";
+import DecompositionStudio from "@/pages/DecompositionStudio";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ function Router() {
       <Route path="/image-analysis" component={ImageAnalysis} />
       <Route path="/throughline" component={Throughline} />
       <Route path="/face-studio" component={FaceStudio} />
+      <Route path="/decompose" component={DecompositionStudio} />
       <Route component={NotFound} />
     </Switch>
   );
