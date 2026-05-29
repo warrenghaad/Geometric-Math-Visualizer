@@ -1,0 +1,2 @@
+- [Server-side image URL fetch](ssrf-image-fetch.md) — any endpoint that downloads a user-supplied URL must SSRF-harden (block private IPs, validate redirect hops); museum/Wikimedia hosts also need a User-Agent.
+- [Sandbox egress quirk](sandbox-egress.md) — the dev sandbox blocks some external image hosts (e.g. Wikimedia returns 400); test the fetch path with picsum.photos, real hosts resolve in deployment.

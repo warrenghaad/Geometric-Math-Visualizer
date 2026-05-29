@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'wouter';
-import { Hexagon, Sparkles, Compass, Shapes, Home, Flower2, ImageIcon, GitBranch, User, Layers } from 'lucide-react';
+import { Hexagon, Sparkles, Compass, Shapes, Home, Flower2, ImageIcon, GitBranch, User, Layers, Library } from 'lucide-react';
 
 const navItems = [
   { href: '/', label: 'Gallery', icon: Home },
@@ -10,6 +10,7 @@ const navItems = [
   { href: '/motifs', label: 'Motifs', icon: Hexagon },
   { href: '/throughline', label: 'Throughline', icon: GitBranch },
   { href: '/face-studio', label: 'Face', icon: User },
+  { href: '/library', label: 'Library', icon: Library },
   { href: '/decompose', label: 'Decompose', icon: Layers },
   { href: '/image-analysis', label: 'Analysis', icon: ImageIcon },
 ];

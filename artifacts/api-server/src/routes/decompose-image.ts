@@ -1,7 +1,84 @@
 import { Router } from "express";
 import Anthropic from "@anthropic-ai/sdk";
+import dns from "dns/promises";
+import net from "net";
 
 const router = Router();
+
+class UrlValidationError extends Error {}
+
+function ipIsPrivate(ip: string): boolean {
+  if (net.isIPv4(ip)) {
+    const [a, b] = ip.split(".").map(Number);
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    return false;
+  }
+  if (net.isIPv6(ip)) {
+    const lower = ip.toLowerCase();
+    if (lower === "::1" || lower === "::") return true;
+    if (lower.startsWith("fc") || lower.startsWith("fd")) return true;
+    if (lower.startsWith("fe80")) return true;
+    const mapped = lower.match(/::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+    if (mapped) return ipIsPrivate(mapped[1]);
+    return false;
+  }
+  return true;
+}
+
+async function assertPublicHost(hostname: string): Promise<void> {
+  let records;
+  try {
+    records = await dns.lookup(hostname, { all: true });
+  } catch {
+    throw new UrlValidationError("Could not resolve the image host");
+  }
+  if (records.length === 0) {
+    throw new UrlValidationError("Could not resolve the image host");
+  }
+  for (const r of records) {
+    if (ipIsPrivate(r.address)) {
+      throw new UrlValidationError("Refusing to fetch from a private or internal address");
+    }
+  }
+}
+
+async function safeFetchImage(initialUrl: string, maxRedirects = 3): Promise<Response> {
+  let current = initialUrl;
+  for (let i = 0; i <= maxRedirects; i++) {
+    let parsed: URL;
+    try {
+      parsed = new URL(current);
+    } catch {
+      throw new UrlValidationError("A valid http(s) image URL is required");
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      throw new UrlValidationError("Only http(s) image URLs are allowed");
+    }
+    await assertPublicHost(parsed.hostname);
+
+    const res = await fetch(current, {
+      headers: {
+        "User-Agent": "SacredGeometry/1.0 (geometry education app)",
+        Accept: "image/*",
+      },
+      redirect: "manual",
+      signal: AbortSignal.timeout(15000),
+    });
+
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get("location");
+      if (!location) return res;
+      current = new URL(location, current).toString();
+      continue;
+    }
+    return res;
+  }
+  throw new UrlValidationError("Too many redirects while fetching the image");
+}
 
 const DECOMPOSITION_PROMPT = `You are a master drawing instructor analyzing an image to teach someone how to reconstruct it from geometric primitives. Your goal is to decompose this image into its structural skeleton — NOT to describe every detail, but to reveal the repeating geometric logic underneath.
 
@@ -101,9 +178,51 @@ Important rules:
 - For tessellations: identify the fundamental domain tile.
 - Return valid JSON only. No markdown code blocks.`;
 
+const ALLOWED_MEDIA_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+
 router.post("/decompose-image", async (req, res) => {
   try {
-    const { image, mediaType } = req.body;
+    let { image, mediaType } = req.body;
+    const { imageUrl } = req.body;
+
+    if (!image && imageUrl) {
+      if (typeof imageUrl !== "string") {
+        res.status(400).json({ error: "A valid http(s) image URL is required" });
+        return;
+      }
+      try {
+        const imgRes = await safeFetchImage(imageUrl);
+        if (!imgRes.ok) {
+          res.status(502).json({ error: `Could not fetch image (status ${imgRes.status})` });
+          return;
+        }
+        const contentType = (imgRes.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+        if (!ALLOWED_MEDIA_TYPES.includes(contentType)) {
+          res.status(415).json({ error: `Unsupported image type: ${contentType || "unknown"}` });
+          return;
+        }
+        const declaredLength = Number(imgRes.headers.get("content-length") || "0");
+        if (declaredLength > 10 * 1024 * 1024) {
+          res.status(413).json({ error: "Image is too large (over 10 MB)" });
+          return;
+        }
+        const buf = Buffer.from(await imgRes.arrayBuffer());
+        if (buf.byteLength > 10 * 1024 * 1024) {
+          res.status(413).json({ error: "Image is too large (over 10 MB)" });
+          return;
+        }
+        image = buf.toString("base64");
+        mediaType = contentType;
+      } catch (fetchErr: any) {
+        if (fetchErr instanceof UrlValidationError) {
+          res.status(400).json({ error: fetchErr.message });
+          return;
+        }
+        console.error("Image fetch error:", fetchErr);
+        res.status(502).json({ error: "Failed to download the image from its URL" });
+        return;
+      }
+    }
 
     if (!image || !mediaType) {
       res.status(400).json({ error: "Image data and media type are required" });

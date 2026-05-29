@@ -14,6 +14,7 @@ import ImageAnalysis from "@/pages/ImageAnalysis";
 import Throughline from "@/pages/Throughline";
 import FaceStudio from "@/pages/FaceStudio";
 import DecompositionStudio from "@/pages/DecompositionStudio";
+import ImageLibrary from "@/pages/ImageLibrary";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -32,6 +33,7 @@ function Router() {
       <Route path="/throughline" component={Throughline} />
       <Route path="/face-studio" component={FaceStudio} />
       <Route path="/decompose" component={DecompositionStudio} />
+      <Route path="/library" component={ImageLibrary} />
       <Route component={NotFound} />
     </Switch>
   );

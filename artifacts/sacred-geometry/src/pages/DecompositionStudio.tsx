@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useMemo } from 'react';
+import React, { useState, useCallback, useRef, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { NavBar } from '@/components/NavBar';
 import { Upload, Loader2, ImageIcon, ChevronLeft, ChevronRight, Layers, Target, Slice, Repeat, Pencil, Grid3x3 } from 'lucide-react';
@@ -332,6 +332,7 @@ function buildSteps(): Step[] {
 export default function DecompositionStudio() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [remoteUrl, setRemoteUrl] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<DecompositionResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -342,6 +343,19 @@ export default function DecompositionStudio() {
 
   const MAX_FILE_SIZE = 7 * 1024 * 1024;
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const incoming = params.get('image');
+    if (incoming && /^https?:\/\//i.test(incoming)) {
+      setRemoteUrl(incoming);
+      setImageFile(null);
+      setImageUrl(incoming);
+      setResult(null);
+      setError(null);
+      setActiveStep(0);
+    }
+  }, []);
+
   const loadFile = useCallback((file: File) => {
     if (!file.type.startsWith('image/')) {
       setError('Please select an image file');
@@ -351,6 +365,7 @@ export default function DecompositionStudio() {
       setError('Image is too large. Please use an image under 7 MB.');
       return;
     }
+    setRemoteUrl(null);
     setImageFile(file);
     setResult(null);
     setError(null);
@@ -370,20 +385,27 @@ export default function DecompositionStudio() {
   }, [loadFile]);
 
   const decomposeImage = useCallback(async () => {
-    if (!imageFile) return;
+    if (!imageFile && !remoteUrl) return;
     setAnalyzing(true);
     setError(null);
 
     try {
-      const reader = new FileReader();
-      const base64 = await new Promise<string>((resolve, reject) => {
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(imageFile);
-      });
+      let body: string;
 
-      const base64Data = base64.split(',')[1];
-      const mediaType = imageFile.type;
+      if (imageFile) {
+        const reader = new FileReader();
+        const base64 = await new Promise<string>((resolve, reject) => {
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = reject;
+          reader.readAsDataURL(imageFile);
+        });
+        body = JSON.stringify({
+          image: base64.split(',')[1],
+          mediaType: imageFile.type,
+        });
+      } else {
+        body = JSON.stringify({ imageUrl: remoteUrl });
+      }
 
       const apiUrl = import.meta.env.DEV
         ? '/api/decompose-image'
@@ -392,11 +414,18 @@ export default function DecompositionStudio() {
       const response = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: base64Data, mediaType }),
+        body,
       });
 
       if (!response.ok) {
-        throw new Error('Decomposition failed. Please try again.');
+        let msg = 'Decomposition failed. Please try again.';
+        try {
+          const errData = await response.json();
+          if (errData?.error) msg = errData.error;
+        } catch {
+          /* keep default */
+        }
+        throw new Error(msg);
       }
 
       const data = await response.json();
@@ -407,7 +436,7 @@ export default function DecompositionStudio() {
     } finally {
       setAnalyzing(false);
     }
-  }, [imageFile]);
+  }, [imageFile, remoteUrl]);
 
   return (
     <div className="min-h-screen bg-background pt-14">
