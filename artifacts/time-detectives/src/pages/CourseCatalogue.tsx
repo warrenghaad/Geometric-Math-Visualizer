@@ -403,6 +403,9 @@ function cn(...items: (string | boolean | undefined)[]) {
   return items.filter(Boolean).join(" ");
 }
 
+const PLACEHOLDER_IMG =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect width='400' height='300' fill='%230C1330'/%3E%3Ccircle cx='200' cy='150' r='50' fill='none' stroke='%23C9A23E' stroke-width='1.5' stroke-dasharray='6 4'/%3E%3Cline x1='200' y1='100' x2='200' y2='200' stroke='%23C9A23E' stroke-width='1.5'/%3E%3Cline x1='150' y1='150' x2='250' y2='150' stroke='%23C9A23E' stroke-width='1.5'/%3E%3Ctext x='200' y='265' text-anchor='middle' fill='%23C9A23E' font-size='13' font-family='Georgia%2Cserif' opacity='0.5'%3EArtifact image unavailable%3C%2Ftext%3E%3C%2Fsvg%3E";
+
 export default function CourseCatalogue() {
   const [selectedCiv, setSelectedCiv] = useState(civilizations[0]);
   const [selectedArtifact, setSelectedArtifact] = useState<typeof allArtifacts[0] | null>(null);
@@ -709,7 +712,7 @@ function ArtifactGallery({ artifacts, setSelectedArtifact, teacherMode, compact 
       {artifacts.map((a) => (
         <motion.button key={`${a.title}-${a.source}`} whileHover={{ y: -5 }} onClick={() => setSelectedArtifact(a)} className="group overflow-hidden rounded-3xl border border-white/10 bg-black/45 text-left shadow-xl transition hover:border-amber-300/80">
           <div className="relative h-52 overflow-hidden bg-stone-900">
-            <img src={a.image} alt={a.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" onError={(e) => { (e.target as HTMLImageElement).src = `https://picsum.photos/seed/${a.title.replace(/\s/g, '')}/400/300`; }} />
+            <img src={a.image} alt={a.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" onError={(e) => { (e.target as HTMLImageElement).src = PLACEHOLDER_IMG; }} />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
             <div className="absolute bottom-3 left-3 right-3">
               <p className="text-xs font-bold uppercase tracking-widest text-amber-300" style={{ fontFamily: "'Outfit', sans-serif" }}>{a.civLabel || a.region}</p>
@@ -784,7 +787,7 @@ function ArtifactModal({ artifact, onClose, teacherMode, overlayOn, setOverlayOn
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur">
       <motion.div initial={{ y: 30, scale: 0.96 }} animate={{ y: 0, scale: 1 }} exit={{ y: 30, scale: 0.96 }} className="grid max-h-[92vh] w-full max-w-6xl overflow-hidden rounded-3xl border border-amber-300/40 bg-[#0C1330] shadow-2xl lg:grid-cols-[1.25fr_0.75fr]">
         <div className="relative min-h-[380px] bg-black">
-          <img src={artifact.image} alt={artifact.title} className="h-full max-h-[92vh] w-full object-contain" onError={(e) => { (e.target as HTMLImageElement).src = `https://picsum.photos/seed/${artifact.title.replace(/\s/g, '')}/600/500`; }} />
+          <img src={artifact.image} alt={artifact.title} className="h-full max-h-[92vh] w-full object-contain" onError={(e) => { (e.target as HTMLImageElement).src = PLACEHOLDER_IMG; }} />
           {overlayOn && (
             <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
               <line x1="10" y1="50" x2="90" y2="50" stroke="rgba(201,162,62,0.7)" strokeWidth="0.4" strokeDasharray="2 1" />
