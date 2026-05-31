@@ -397,9 +397,7 @@ const allArtifacts = civilizations.flatMap((civ) =>
 );
 
 type CivType = typeof civilizations[0];
-type ArtifactType = ReturnType<typeof civilizations[0]["artifacts"][0] & { civLabel: string; civTitle: string; civId: string; civColor: string }> extends never
-  ? typeof allArtifacts[0]
-  : typeof allArtifacts[0];
+type ArtifactType = typeof allArtifacts[0];
 
 function cn(...items: (string | boolean | undefined)[]) {
   return items.filter(Boolean).join(" ");
@@ -528,7 +526,13 @@ export default function CourseCatalogue() {
   );
 }
 
-function CivMap({ civilizations, selectedCiv, setSelectedCiv, setSelectedArtifact, teacherMode }) {
+function CivMap({ civilizations, selectedCiv, setSelectedCiv, setSelectedArtifact, teacherMode }: {
+  civilizations: CivType[];
+  selectedCiv: CivType;
+  setSelectedCiv: (civ: CivType) => void;
+  setSelectedArtifact: (artifact: ArtifactType | null) => void;
+  teacherMode: boolean;
+}) {
   return (
     <div className="min-h-full space-y-5">
       <div className="rounded-3xl border border-amber-300/20 bg-black/35 p-5">
@@ -548,7 +552,17 @@ function CivMap({ civilizations, selectedCiv, setSelectedCiv, setSelectedArtifac
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
           {civilizations.map((civ, idx) => (
             <motion.button key={civ.id} whileHover={{ y: -6, scale: 1.04 }} whileTap={{ scale: 0.97 }} onClick={() => setSelectedCiv(civ)} className="relative z-10 text-left">
-              <div className={cn("min-h-28 rounded-2xl border p-3 shadow-xl transition", selectedCiv.id === civ.id ? "border-amber-300 bg-white text-stone-950" : "border-white/15 bg-black/60 text-white hover:border-amber-300/70")}>
+              <div className={cn("relative min-h-28 overflow-hidden rounded-2xl border p-3 shadow-xl transition", selectedCiv.id === civ.id ? "border-amber-300 bg-white text-stone-950" : "border-white/15 bg-black/60 text-white hover:border-amber-300/70")}>
+                <svg className="absolute right-1 bottom-1 opacity-20" style={{ animation: "spin 18s linear infinite" }} viewBox="0 0 40 40" width="38" height="38">
+                  {civ.id === "prehistory" && <path d="M20 20 m0-12 a12 12 0 1 1-.1 0 M20 20 m0-7 a7 7 0 1 1-.1 0 M20 20 m0-3 a3 3 0 1 1-.1 0" fill="none" stroke={civ.dotColor} strokeWidth="1.5" />}
+                  {civ.id === "egypt" && <polygon points="20,4 36,34 4,34" fill="none" stroke={civ.dotColor} strokeWidth="1.5" />}
+                  {civ.id === "mesopotamia" && <><circle cx="20" cy="20" r="14" fill="none" stroke={civ.dotColor} strokeWidth="1.2" /><circle cx="20" cy="20" r="7" fill="none" stroke={civ.dotColor} strokeWidth="1.2" /><circle cx="20" cy="20" r="2" fill={civ.dotColor} /></>}
+                  {civ.id === "india" && <><rect x="8" y="8" width="24" height="24" fill="none" stroke={civ.dotColor} strokeWidth="1.5" /><line x1="8" y1="8" x2="32" y2="32" stroke={civ.dotColor} strokeWidth="1.2" /></>}
+                  {civ.id === "china" && <><circle cx="20" cy="20" r="14" fill="none" stroke={civ.dotColor} strokeWidth="1.5" /><circle cx="20" cy="20" r="4" fill="none" stroke={civ.dotColor} strokeWidth="1.5" /></>}
+                  {civ.id === "persia" && <path d="M8 32 Q20 8 32 32" fill="none" stroke={civ.dotColor} strokeWidth="1.5" />}
+                  {civ.id === "greece" && <polygon points="20,6 24,15 34,15 26,21 29,31 20,25 11,31 14,21 6,15 16,15" fill="none" stroke={civ.dotColor} strokeWidth="1.2" />}
+                  {civ.id === "islamic" && <><polygon points="20,5 23,14 32,14 25,20 28,29 20,23 12,29 15,20 8,14 17,14" fill="none" stroke={civ.dotColor} strokeWidth="1" /><circle cx="20" cy="20" r="5" fill="none" stroke={civ.dotColor} strokeWidth="1" /></>}
+                </svg>
                 <div className={cn("mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-xs font-black text-white", civ.color)}>{idx + 1}</div>
                 <h3 className="text-xs font-black leading-tight" style={{ fontFamily: "'Cinzel', serif" }}>{civ.label}</h3>
                 <p className={cn("mt-1 text-[10px]", selectedCiv.id === civ.id ? "text-stone-600" : "text-stone-400")} style={{ fontFamily: "'Outfit', sans-serif" }}>{civ.era.split("→")[0].trim()}</p>
@@ -585,6 +599,106 @@ function CivMap({ civilizations, selectedCiv, setSelectedCiv, setSelectedArtifac
       </div>
 
       <WeeklyTable />
+      <GradeTrackCards />
+      <CatalogueCTA />
+    </div>
+  );
+}
+
+function GradeTrackCards() {
+  const tracks = [
+    {
+      band: "bg-gradient-to-r from-emerald-600 to-teal-500",
+      label: "Grades 3–4",
+      title: "Hands-On Builders",
+      tagline: "Every proof begins with a mark in the dirt.",
+      topics: ["Tallying & counting", "Rope geometry", "Symmetry in nature", "Circle & spiral", "Shadow measurement"],
+      skills: ["Fine motor via clay & cord", "Pattern recognition", "Comparative observation", "Spatial vocabulary"],
+      civs: "Prehistory → Egypt → Mesopotamia",
+    },
+    {
+      band: "bg-gradient-to-r from-amber-500 to-orange-500",
+      label: "Grades 4–5",
+      title: "Pattern Detectives",
+      tagline: "The same idea keeps appearing — in different languages, different centuries.",
+      topics: ["Pythagorean theorem", "√2 & the altar cord", "The Gnomon & shadow", "Ratios & proportion", "Compass-straightedge"],
+      skills: ["Mathematical conjecture", "Cross-cultural comparison", "Geometric proof sketching", "Reading primary sources"],
+      civs: "India → China → Persia → Greece",
+    },
+    {
+      band: "bg-gradient-to-r from-violet-600 to-blue-500",
+      label: "Grades 5–6",
+      title: "Mathematical Thinkers",
+      tagline: "Al-Khwarizmi asked: what if we named the unknown?",
+      topics: ["Girih tessellation", "Algebra as language", "Star polygon angles", "Golden ratio", "The Elements — Book I"],
+      skills: ["Formal proof structure", "Algebraic notation", "Synthesising 8 civilizations", "Independent research brief"],
+      civs: "Islamic Golden Age synthesis",
+    },
+  ];
+
+  return (
+    <div className="rounded-3xl border border-amber-300/20 bg-black/60 p-6">
+      <p className="text-xs font-bold uppercase tracking-[0.3em] text-amber-300 mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Differentiated by Grade</p>
+      <h2 className="text-2xl font-black text-white mb-1" style={{ fontFamily: "'Cinzel', serif" }}>Three Grade Tracks</h2>
+      <p className="text-sm text-stone-300 mb-6" style={{ fontFamily: "'Outfit', sans-serif" }}>All tracks move through the same 8 civilizations and the same essential question. The difference is depth of abstraction, not access to the material.</p>
+      <div className="grid gap-5 lg:grid-cols-3">
+        {tracks.map((t) => (
+          <div key={t.label} className="rounded-2xl border border-white/10 bg-stone-950/60 overflow-hidden">
+            <div className={`${t.band} px-5 py-3`}>
+              <p className="text-xs font-black uppercase tracking-widest text-white/90" style={{ fontFamily: "'Outfit', sans-serif" }}>{t.label}</p>
+              <h3 className="text-lg font-black text-white" style={{ fontFamily: "'Cinzel', serif" }}>{t.title}</h3>
+            </div>
+            <div className="p-5 space-y-4">
+              <p className="text-sm text-amber-100 italic" style={{ fontFamily: "'Spectral', serif" }}>"{t.tagline}"</p>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-amber-300 mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Topics</p>
+                <ul className="space-y-1">
+                  {t.topics.map((topic) => (
+                    <li key={topic} className="flex items-center gap-2 text-xs text-stone-200" style={{ fontFamily: "'Outfit', sans-serif" }}>
+                      <span className="h-1 w-4 rounded-full bg-amber-400 shrink-0" />
+                      {topic}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-cyan-300 mb-2" style={{ fontFamily: "'Outfit', sans-serif" }}>Skills</p>
+                <ul className="space-y-1">
+                  {t.skills.map((skill) => (
+                    <li key={skill} className="flex items-center gap-2 text-xs text-stone-300" style={{ fontFamily: "'Outfit', sans-serif" }}>
+                      <span className="h-1 w-4 rounded-full bg-cyan-400 shrink-0" />
+                      {skill}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-xl bg-white/5 px-4 py-2 text-[10px] text-stone-400" style={{ fontFamily: "'Outfit', sans-serif" }}>
+                {t.civs}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CatalogueCTA() {
+  return (
+    <div className="rounded-3xl border border-amber-300/40 bg-gradient-to-br from-amber-300/10 to-blue-900/20 p-8 text-center">
+      <p className="text-xs font-bold uppercase tracking-[0.35em] text-amber-300 mb-3" style={{ fontFamily: "'Outfit', sans-serif" }}>Project EUCLID · Summer Camp</p>
+      <h2 className="text-3xl font-black text-white mb-3" style={{ fontFamily: "'Cinzel', serif" }}>Eight Civilizations. One Summer.</h2>
+      <p className="text-stone-200 max-w-2xl mx-auto mb-6" style={{ fontFamily: "'Outfit', sans-serif" }}>
+        Every artifact in this catalogue can be touched, rebuilt, and interrogated by a child. The Islamic Golden Age is not a terminus — it is a beginning. Where will your students take it?
+      </p>
+      <div className="flex flex-wrap justify-center gap-4">
+        <a href="#" className="inline-flex items-center rounded-full bg-amber-400 px-8 py-3 text-sm font-black text-black hover:bg-amber-300 transition" style={{ fontFamily: "'Outfit', sans-serif" }}>
+          Request a Pilot Week
+        </a>
+        <a href="#" className="inline-flex items-center rounded-full border border-amber-300/60 px-8 py-3 text-sm font-bold text-amber-200 hover:bg-amber-300/10 transition" style={{ fontFamily: "'Outfit', sans-serif" }}>
+          Download Full Catalogue
+        </a>
+      </div>
     </div>
   );
 }
@@ -659,7 +773,13 @@ function WeeklyTable() {
   );
 }
 
-function ArtifactModal({ artifact, onClose, teacherMode, overlayOn, setOverlayOn }) {
+function ArtifactModal({ artifact, onClose, teacherMode, overlayOn, setOverlayOn }: {
+  artifact: ArtifactType;
+  onClose: () => void;
+  teacherMode: boolean;
+  overlayOn: boolean;
+  setOverlayOn: (v: boolean) => void;
+}) {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur">
       <motion.div initial={{ y: 30, scale: 0.96 }} animate={{ y: 0, scale: 1 }} exit={{ y: 30, scale: 0.96 }} className="grid max-h-[92vh] w-full max-w-6xl overflow-hidden rounded-3xl border border-amber-300/40 bg-[#0C1330] shadow-2xl lg:grid-cols-[1.25fr_0.75fr]">
