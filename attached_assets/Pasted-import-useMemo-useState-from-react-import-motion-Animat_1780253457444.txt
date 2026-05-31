@@ -1,0 +1,552 @@
+import { useMemo, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Search,
+  X,
+  Layers,
+  GraduationCap,
+  Eye,
+  Map,
+  BookOpen,
+  Compass,
+  Sparkles,
+  ExternalLink,
+  Filter,
+  Maximize2,
+  Minimize2,
+} from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+const dimensions = [
+  {
+    id: "1d",
+    label: "1D",
+    title: "Foundations: Early Mathematical Thinking",
+    era: "20,000 BCE → 1600 BCE",
+    region: "Global / Mesopotamia / Egypt",
+    color: "from-amber-300 to-yellow-600",
+    short: "Marks, lines, counting, sequence, and symbolic beginnings.",
+    concepts: ["tally marks", "line", "sequence", "measure", "symbol"],
+    essentialQuestion: "How did humans begin turning observation into mathematical marks?",
+    artifacts: [
+      {
+        title: "Ishango Bone",
+        date: "c. 20,000 BCE",
+        region: "Central Africa",
+        institution: "Royal Belgian Institute of Natural Sciences / Wikimedia Commons",
+        license: "CC BY-SA 3.0 / GFDL",
+        image: "https://upload.wikimedia.org/wikipedia/commons/6/62/Os_d%27Ishango_IRSNB.JPG",
+        source: "https://commons.wikimedia.org/wiki/File:Os_d%27Ishango_IRSNB.JPG",
+        geometry: "Tally marks, grouping, numerical sequence",
+        note: "A powerful entry point for discussing how a simple line can become a mathematical record.",
+      },
+      {
+        title: "Cueva de las Manos Hand Stencils",
+        date: "c. 7300 BCE → 700 CE",
+        region: "Argentina",
+        institution: "Wikimedia Commons / Santa Cruz Province",
+        license: "Public Domain",
+        image: "https://upload.wikimedia.org/wikipedia/commons/e/e3/Cuevamanos1.JPG",
+        source: "https://commons.wikimedia.org/wiki/File:Cuevamanos1.JPG",
+        geometry: "Outline, contour, negative space, repeated forms",
+        note: "Excellent for connecting body, mark, repetition, and early spatial awareness.",
+      },
+      {
+        title: "Giza Pyramid Complex",
+        date: "Old Kingdom Egypt",
+        region: "Egypt",
+        institution: "Wikimedia Commons",
+        license: "CC BY-SA / Public Domain options available",
+        image: "https://upload.wikimedia.org/wikipedia/commons/a/af/All_Gizah_Pyramids.jpg",
+        source: "https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg",
+        geometry: "Triangle, slope, alignment, axial planning",
+        note: "Bridges early line and triangle thinking into monumental construction.",
+      },
+    ],
+  },
+  {
+    id: "2d-patterns",
+    label: "1D → 2D",
+    title: "Patterns: Developing Complex Designs",
+    era: "6000 BCE → 500 CE",
+    region: "Mesopotamia / Greece / China / Ireland / Peru",
+    color: "from-orange-300 to-rose-500",
+    short: "Lines become surfaces, motifs, spirals, symbols, and planned patterns.",
+    concepts: ["pattern", "spiral", "motif", "symbol", "path"],
+    essentialQuestion: "How do repeated lines become organized visual systems?",
+    artifacts: [
+      {
+        title: "Triple Spiral Symbol, Newgrange",
+        date: "c. 3200 BCE",
+        region: "Ireland",
+        institution: "Wikimedia Commons",
+        license: "Public Domain SVG",
+        image: "https://upload.wikimedia.org/wikipedia/commons/6/60/Triple-Spiral-Symbol.svg",
+        source: "https://commons.wikimedia.org/wiki/File:Triple-Spiral-Symbol.svg",
+        geometry: "Spiral, rotation, radial motion",
+        note: "A clean vector source for studying curves, growth, and symbolic pattern.",
+      },
+      {
+        title: "Oracle Bone",
+        date: "Shang dynasty, c. 1600–1046 BCE",
+        region: "China",
+        institution: "The Metropolitan Museum of Art",
+        license: "Met Open Access / Public Domain",
+        image: "https://images.metmuseum.org/CRDImages/as/original/DP167317.jpg",
+        source: "https://www.metmuseum.org/art/collection/search/60696",
+        geometry: "Columns, inscription grids, linear symbolic organization",
+        note: "Useful for connecting writing systems, column structure, and spatial order.",
+      },
+      {
+        title: "Nazca Lines Aerial View",
+        date: "500 BCE → 500 CE",
+        region: "Peru",
+        institution: "Wikimedia Commons",
+        license: "CC BY-SA 4.0",
+        image: "https://upload.wikimedia.org/wikipedia/commons/1/1f/L%C3%ADneas_de_Nazca%2C_Nazca%2C_Per%C3%BA%2C_2015-07-29%2C_DD_49.JPG",
+        source: "https://commons.wikimedia.org/wiki/File:L%C3%ADneas_de_Nazca,_Nazca,_Per%C3%BA,_2015-07-29,_DD_49.JPG",
+        geometry: "Scale, path, line drawing, ground-plane geometry",
+        note: "Shows how a line can become a massive spatial drawing only visible from distance.",
+      },
+    ],
+  },
+  {
+    id: "2d-systems",
+    label: "2D",
+    title: "Systems: Geometric Organization",
+    era: "Ancient → Medieval",
+    region: "Egypt / Rome / Islamic World / China / Japan",
+    color: "from-fuchsia-300 to-purple-600",
+    short: "Grids, tessellations, lattices, proportions, and planar design systems.",
+    concepts: ["grid", "tessellation", "symmetry", "proportion", "lattice"],
+    essentialQuestion: "How do cultures organize space using repeatable geometric rules?",
+    artifacts: [
+      {
+        title: "Roman Mosaic Floor Panel",
+        date: "Roman Syria",
+        region: "Antioch / Roman world",
+        institution: "The Metropolitan Museum of Art",
+        license: "CC0 Public Domain",
+        image: "https://collectionapi.metmuseum.org/api/collection/v1/iiif/253565/full/843,/0/default.jpg",
+        source: "https://www.metmuseum.org/art/collection/search/253565",
+        geometry: "Tessellation, symmetry, repeated units",
+        note: "Strong anchor image for two-dimensional tiling and visual rhythm.",
+      },
+      {
+        title: "Alhambra Pajarita Pattern",
+        date: "Islamic geometric tradition",
+        region: "Spain / Islamic world",
+        institution: "Wikimedia Commons",
+        license: "CC0 Public Domain SVG",
+        image: "https://upload.wikimedia.org/wikipedia/commons/0/0d/Alhambra_pajarita.svg",
+        source: "https://commons.wikimedia.org/wiki/File:Alhambra_pajarita.svg",
+        geometry: "Tessellation, transformation, interlocking shapes",
+        note: "Ideal for layer toggles because the pattern can be analyzed by repeated units.",
+      },
+      {
+        title: "Chinese Lattice Window",
+        date: "Traditional lattice design",
+        region: "China / Dunedin Chinese Garden",
+        institution: "Wikimedia Commons",
+        license: "Check file page",
+        image: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Chinese_lattice_window_in_Dunedin_Chinese_Garden.jpg",
+        source: "https://commons.wikimedia.org/wiki/File:Chinese_lattice_window_in_Dunedin_Chinese_Garden.jpg",
+        geometry: "Lattice, repetition, negative space, modular design",
+        note: "Works well for student challenges: identify the repeating module.",
+      },
+    ],
+  },
+  {
+    id: "3d-linear",
+    label: "3D Linear",
+    title: "Vertical and Structural Elements",
+    era: "Neolithic → Modern",
+    region: "England / Greece / Rome / France / USA / Japan",
+    color: "from-cyan-300 to-blue-600",
+    short: "Columns, arches, bridges, towers, buttresses, and load-bearing lines.",
+    concepts: ["vertical", "column", "arch", "span", "load"],
+    essentialQuestion: "How do lines become structures that stand, support, and span?",
+    artifacts: [
+      {
+        title: "Stonehenge Megaliths",
+        date: "c. 3000–2000 BCE",
+        region: "England",
+        institution: "Wikimedia Commons",
+        license: "CC BY-SA 4.0",
+        image: "https://upload.wikimedia.org/wikipedia/commons/3/3c/Stonehenge%2C_Condado_de_Wiltshire%2C_Inglaterra%2C_2014-08-12%2C_DD_18.JPG",
+        source: "https://commons.wikimedia.org/wiki/File:Stonehenge,_Condado_de_Wiltshire,_Inglaterra,_2014-08-12,_DD_18.JPG",
+        geometry: "Post-and-lintel, alignment, circular planning",
+        note: "Connects vertical stones, horizontal beams, and astronomical alignment.",
+      },
+      {
+        title: "Parthenon Columns",
+        date: "Classical Greece",
+        region: "Athens",
+        institution: "Wikimedia Commons",
+        license: "Creative Commons",
+        image: "https://upload.wikimedia.org/wikipedia/commons/8/86/Sideview_of_the_Parthenon_from_the_West_Facade_on_March_5%2C_2020.jpg",
+        source: "https://commons.wikimedia.org/wiki/File:Sideview_of_the_Parthenon_from_the_West_Facade_on_March_5,_2020.jpg",
+        geometry: "Column spacing, vertical rhythm, proportion",
+        note: "Useful for measuring repetition, intervals, and visual correction.",
+      },
+      {
+        title: "Eiffel Tower Plans",
+        date: "1880s",
+        region: "France",
+        institution: "Wikimedia Commons / historical plans",
+        license: "Public Domain",
+        image: "https://upload.wikimedia.org/wikipedia/commons/8/85/Eiffel_Tower_plan_01.jpg",
+        source: "https://commons.wikimedia.org/wiki/Category:Eiffel_Tower_plans",
+        geometry: "Lattice structure, triangulation, engineering lines",
+        note: "A perfect bridge from visible structure to mathematical optimization.",
+      },
+    ],
+  },
+  {
+    id: "surface",
+    label: "2D on 3D",
+    title: "Decorated Forms: Surfaces on Objects",
+    era: "Ancient → Modern",
+    region: "Greece / China / Islamic World / Africa / Mesoamerica",
+    color: "from-emerald-300 to-teal-700",
+    short: "Flat patterns bend around pottery, domes, masks, beadwork, and spheres.",
+    concepts: ["surface", "wrapping", "curvature", "motif", "projection"],
+    essentialQuestion: "What changes when a flat design wraps around a three-dimensional form?",
+    artifacts: [
+      {
+        title: "Berlin Painter Amphora",
+        date: "c. 490 BCE",
+        region: "Greece",
+        institution: "The Metropolitan Museum of Art",
+        license: "CC0 Public Domain",
+        image: "https://images.metmuseum.org/CRDImages/gr/original/DP107193.jpg",
+        source: "https://www.metmuseum.org/art/collection/search/254896",
+        geometry: "Curved surface, register, contour, rotational viewing",
+        note: "The viewer must move around the form to read the image and geometry.",
+      },
+      {
+        title: "Ming Dynasty Porcelain Vase",
+        date: "Wanli Reign, 1573–1619",
+        region: "China",
+        institution: "Wikimedia Commons",
+        license: "CC BY-SA 4.0",
+        image: "https://upload.wikimedia.org/wikipedia/commons/5/55/Ming_Dynasty_porcelain_vase%2C_Wanli_Reign_Period_%282%29.JPG",
+        source: "https://commons.wikimedia.org/wiki/File:Ming_Dynasty_porcelain_vase,_Wanli_Reign_Period_(2).JPG",
+        geometry: "Surface decoration, rotation, curved symmetry",
+        note: "Good for studying how repeated motifs change across a curved volume.",
+      },
+      {
+        title: "Ndebele Liphotu Apron",
+        date: "20th century",
+        region: "South Africa",
+        institution: "Royal Ontario Museum / Wikimedia Commons",
+        license: "CC0 Public Domain",
+        image: "https://upload.wikimedia.org/wikipedia/commons/d/d4/Liphotu_apron%2C_Ndebele%2C_South_Africa%2C_20th_century_-_Royal_Ontario_Museum_-_DSC09561.JPG",
+        source: "https://commons.wikimedia.org/wiki/File:Liphotu_apron,_Ndebele,_South_Africa,_20th_century_-_Royal_Ontario_Museum_-_DSC09561.JPG",
+        geometry: "Rectilinear pattern, symmetry, color-block modules",
+        note: "A strong culturally grounded example of wearable geometric design.",
+      },
+    ],
+  },
+  {
+    id: "3d-systems",
+    label: "Full 3D",
+    title: "Complete Architectural Forms",
+    era: "Ancient → Computational present",
+    region: "Egypt / Rome / Florence / Spain / Azerbaijan / Japan",
+    color: "from-lime-300 to-green-700",
+    short: "Full volumetric systems: domes, pyramids, cathedrals, mechanisms, parametric shells.",
+    concepts: ["volume", "system", "dome", "shell", "parametric"],
+    essentialQuestion: "How do many geometric decisions combine into a complete spatial system?",
+    artifacts: [
+      {
+        title: "Interior of the Pantheon, Rome",
+        date: "1747 painting of ancient Roman structure",
+        region: "Rome",
+        institution: "National Gallery of Art",
+        license: "Public Domain",
+        image: "https://www.nga.gov/content/dam/ngaweb/Collection/art-object-page/165/165-primary-0-740x560.jpg",
+        source: "https://www.nga.gov/collection/art-object-page.165.html",
+        geometry: "Dome, oculus, coffering, rotational symmetry",
+        note: "A complete spatial lesson in circle, sphere, dome, light, and structure.",
+      },
+      {
+        title: "Sagrada Família Interior",
+        date: "Modern / ongoing construction",
+        region: "Barcelona",
+        institution: "Wikimedia Commons",
+        license: "CC BY-SA typical; verify file page",
+        image: "https://upload.wikimedia.org/wikipedia/commons/b/b9/Sagrada_Familia_Interior_2.jpg",
+        source: "https://commons.wikimedia.org/wiki/Category:Interior_of_Sagrada_Fam%C3%ADlia",
+        geometry: "Branching columns, ruled surfaces, organic geometry",
+        note: "Lets students see geometry as living structure rather than static diagram.",
+      },
+      {
+        title: "Heydar Aliyev Center",
+        date: "Completed 2012",
+        region: "Baku, Azerbaijan",
+        institution: "Wikimedia Commons",
+        license: "CC BY-SA / CC BY options available",
+        image: "https://upload.wikimedia.org/wikipedia/commons/4/4b/Heydar_Aliyev_Center_2017.jpg",
+        source: "https://commons.wikimedia.org/wiki/Category:Heydar_Aliyev_Center",
+        geometry: "Parametric surface, continuous curvature, computational design",
+        note: "A culminating example for the transition into algorithmic and dynamic geometry.",
+      },
+    ],
+  },
+];
+
+const allArtifacts = dimensions.flatMap((dimension) =>
+  dimension.artifacts.map((artifact) => ({ ...artifact, dimension: dimension.label, dimensionTitle: dimension.title, dimensionId: dimension.id }))
+);
+
+function classNames(...items) {
+  return items.filter(Boolean).join(" ");
+}
+
+export default function GeometryCurriculumExplorer() {
+  const [selectedDimension, setSelectedDimension] = useState(dimensions[0]);
+  const [selectedArtifact, setSelectedArtifact] = useState(null);
+  const [query, setQuery] = useState("");
+  const [teacherMode, setTeacherMode] = useState(true);
+  const [view, setView] = useState("map");
+  const [selectedConcept, setSelectedConcept] = useState("all");
+  const [overlayOn, setOverlayOn] = useState(true);
+  const [focusMode, setFocusMode] = useState(false);
+
+  const concepts = useMemo(() => {
+    const values = new Set();
+    dimensions.forEach((dimension) => dimension.concepts.forEach((concept) => values.add(concept)));
+    return ["all", ...Array.from(values).sort()];
+  }, []);
+
+  const filteredArtifacts = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return allArtifacts.filter((artifact) => {
+      const text = `${artifact.title} ${artifact.region} ${artifact.geometry} ${artifact.institution} ${artifact.dimensionTitle}`.toLowerCase();
+      const conceptMatch = selectedConcept === "all" || text.includes(selectedConcept);
+      const queryMatch = !q || text.includes(q);
+      return conceptMatch && queryMatch;
+    });
+  }, [query, selectedConcept]);
+
+  const currentArtifacts = view === "gallery" ? filteredArtifacts : selectedDimension.artifacts;
+
+  return (
+    <div className={classNames("min-h-screen overflow-hidden text-stone-100", focusMode ? "bg-black" : "bg-[#23140b]")}> 
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(212,175,55,0.24),transparent_35%),linear-gradient(135deg,#2c1810,#4a2c1f_45%,#170c08)]" />
+      <div className="relative z-10 flex min-h-screen flex-col">
+        <header className="border-b-4 border-amber-400/80 bg-black/75 px-5 py-4 shadow-2xl backdrop-blur">
+          <div className="mx-auto flex max-w-7xl flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="mb-1 text-xs font-bold uppercase tracking-[0.35em] text-amber-300">Open Access Geometry Curriculum</p>
+              <h1 className="text-2xl font-black text-amber-300 md:text-4xl">6-Dimensional Geometry Explorer</h1>
+              <p className="mt-1 max-w-3xl text-sm text-stone-200 md:text-base">From tally marks and cave stencils to tessellations, structures, decorated forms, and computational architecture.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={() => setView("map")} className={classNames("rounded-full", view === "map" ? "bg-amber-400 text-black" : "bg-stone-800 text-white hover:bg-stone-700")}> <Map className="mr-2 h-4 w-4" /> Map</Button>
+              <Button onClick={() => setView("gallery")} className={classNames("rounded-full", view === "gallery" ? "bg-amber-400 text-black" : "bg-stone-800 text-white hover:bg-stone-700")}> <Layers className="mr-2 h-4 w-4" /> Gallery</Button>
+              <Button onClick={() => setTeacherMode((v) => !v)} className="rounded-full bg-stone-800 text-white hover:bg-stone-700">{teacherMode ? <GraduationCap className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />} {teacherMode ? "Teacher" : "Student"}</Button>
+              <Button onClick={() => setFocusMode((v) => !v)} className="rounded-full bg-stone-800 text-white hover:bg-stone-700">{focusMode ? <Minimize2 className="mr-2 h-4 w-4" /> : <Maximize2 className="mr-2 h-4 w-4" />} Focus</Button>
+            </div>
+          </div>
+        </header>
+
+        <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-5 overflow-hidden p-5 lg:grid-cols-[360px_1fr]">
+          {!focusMode && (
+            <aside className="space-y-4 overflow-auto rounded-3xl border border-amber-300/30 bg-black/45 p-4 shadow-2xl backdrop-blur">
+              <div className="rounded-2xl bg-gradient-to-br from-amber-300/20 to-orange-900/30 p-4">
+                <div className="flex items-center gap-2 text-amber-300"><Compass className="h-5 w-5" /><h2 className="text-lg font-black">Curriculum Controls</h2></div>
+                <p className="mt-2 text-sm text-stone-200">Select a dimension, search artifacts, or switch views for teaching and exploration.</p>
+              </div>
+
+              <div className="relative">
+                <Search className="absolute left-3 top-3 h-4 w-4 text-stone-400" />
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search artifact, region, concept..." className="w-full rounded-2xl border border-amber-300/30 bg-stone-950/70 py-3 pl-10 pr-4 text-sm outline-none ring-amber-300/40 placeholder:text-stone-500 focus:ring-4" />
+              </div>
+
+              <div>
+                <div className="mb-2 flex items-center gap-2 text-sm font-bold text-amber-200"><Filter className="h-4 w-4" /> Concept Filter</div>
+                <select value={selectedConcept} onChange={(e) => setSelectedConcept(e.target.value)} className="w-full rounded-2xl border border-amber-300/30 bg-stone-950/70 p-3 text-sm outline-none">
+                  {concepts.map((concept) => <option key={concept} value={concept}>{concept === "all" ? "All concepts" : concept}</option>)}
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                {dimensions.map((dimension) => (
+                  <button key={dimension.id} onClick={() => { setSelectedDimension(dimension); setView("map"); }} className={classNames("w-full rounded-2xl border p-3 text-left transition hover:scale-[1.01]", selectedDimension.id === dimension.id ? "border-amber-300 bg-amber-300/20" : "border-white/10 bg-black/30 hover:border-amber-300/50")}>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className={classNames("rounded-full bg-gradient-to-r px-3 py-1 text-xs font-black text-black", dimension.color)}>{dimension.label}</span>
+                      <span className="text-xs text-stone-400">{dimension.era}</span>
+                    </div>
+                    <h3 className="mt-2 font-bold text-stone-100">{dimension.title}</h3>
+                    <p className="mt-1 text-xs text-stone-300">{dimension.short}</p>
+                  </button>
+                ))}
+              </div>
+            </aside>
+          )}
+
+          <section className="overflow-auto rounded-3xl border border-amber-300/30 bg-stone-950/35 p-4 shadow-2xl backdrop-blur">
+            {view === "map" ? (
+              <CurriculumMap dimensions={dimensions} selectedDimension={selectedDimension} setSelectedDimension={setSelectedDimension} setSelectedArtifact={setSelectedArtifact} teacherMode={teacherMode} />
+            ) : (
+              <Gallery artifacts={currentArtifacts} setSelectedArtifact={setSelectedArtifact} teacherMode={teacherMode} />
+            )}
+          </section>
+        </main>
+      </div>
+
+      <AnimatePresence>
+        {selectedArtifact && (
+          <ArtifactModal artifact={selectedArtifact} onClose={() => setSelectedArtifact(null)} teacherMode={teacherMode} overlayOn={overlayOn} setOverlayOn={setOverlayOn} />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function CurriculumMap({ dimensions, selectedDimension, setSelectedDimension, setSelectedArtifact, teacherMode }) {
+  return (
+    <div className="min-h-full space-y-5">
+      <div className="rounded-3xl border border-amber-300/20 bg-black/35 p-5">
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.3em] text-amber-300">Interactive Journey Map</p>
+            <h2 className="mt-1 text-3xl font-black text-white">Geometry Across Time, Culture, and Dimension</h2>
+          </div>
+          <div className="rounded-2xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">Click a dimension node, then open artifacts below.</div>
+        </div>
+      </div>
+
+      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_center,rgba(255,214,102,0.15),transparent_55%)] p-6">
+        <div className="absolute left-10 right-10 top-1/2 hidden h-1 -translate-y-1/2 rounded-full bg-gradient-to-r from-amber-300 via-cyan-300 to-green-300 md:block" />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
+          {dimensions.map((dimension, index) => (
+            <motion.button key={dimension.id} whileHover={{ y: -6, scale: 1.03 }} whileTap={{ scale: 0.98 }} onClick={() => setSelectedDimension(dimension)} className="relative z-10 text-left">
+              <div className={classNames("min-h-44 rounded-3xl border p-4 shadow-xl transition", selectedDimension.id === dimension.id ? "border-amber-300 bg-white text-stone-950" : "border-white/15 bg-black/60 text-white hover:border-amber-300/70")}>
+                <div className={classNames("mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br text-lg font-black text-black", dimension.color)}>{dimension.label}</div>
+                <h3 className="text-sm font-black leading-tight">{dimension.title}</h3>
+                <p className={classNames("mt-2 text-xs", selectedDimension.id === dimension.id ? "text-stone-700" : "text-stone-300")}>{dimension.region}</p>
+                <div className="mt-3 text-xs font-bold text-amber-500">Step {index + 1}</div>
+              </div>
+            </motion.button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
+        <Card className="border-amber-300/20 bg-black/45 text-white">
+          <CardContent className="p-5">
+            <div className={classNames("mb-4 inline-flex rounded-full bg-gradient-to-r px-4 py-2 text-sm font-black text-black", selectedDimension.color)}>{selectedDimension.label}</div>
+            <h2 className="text-2xl font-black text-amber-200">{selectedDimension.title}</h2>
+            <p className="mt-2 text-stone-200">{selectedDimension.short}</p>
+            <div className="mt-4 rounded-2xl border border-amber-300/20 bg-amber-300/10 p-4">
+              <div className="flex items-center gap-2 font-bold text-amber-200"><BookOpen className="h-4 w-4" /> Essential Question</div>
+              <p className="mt-2 text-sm text-stone-100">{selectedDimension.essentialQuestion}</p>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {selectedDimension.concepts.map((concept) => <span key={concept} className="rounded-full bg-stone-800 px-3 py-1 text-xs text-amber-100">{concept}</span>)}
+            </div>
+            {teacherMode && (
+              <div className="mt-5 rounded-2xl border border-cyan-300/30 bg-cyan-300/10 p-4 text-sm text-cyan-50">
+                <strong>Teacher move:</strong> Ask students to name the simplest geometric action visible here: mark, repeat, rotate, tile, span, wrap, or model.
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Gallery artifacts={selectedDimension.artifacts} setSelectedArtifact={setSelectedArtifact} teacherMode={teacherMode} compact />
+      </div>
+    </div>
+  );
+}
+
+function Gallery({ artifacts, setSelectedArtifact, teacherMode, compact = false }) {
+  return (
+    <div className={classNames("grid gap-4", compact ? "md:grid-cols-1 xl:grid-cols-3" : "md:grid-cols-2 xl:grid-cols-3")}>
+      {artifacts.map((artifact) => (
+        <motion.button key={`${artifact.title}-${artifact.source}`} whileHover={{ y: -5 }} onClick={() => setSelectedArtifact(artifact)} className="group overflow-hidden rounded-3xl border border-white/10 bg-black/45 text-left shadow-xl transition hover:border-amber-300/80">
+          <div className="relative h-56 overflow-hidden bg-stone-900">
+            <img src={artifact.image} alt={artifact.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+            <div className="absolute bottom-3 left-3 right-3">
+              <p className="text-xs font-bold uppercase tracking-widest text-amber-300">{artifact.dimension || artifact.region}</p>
+              <h3 className="text-lg font-black text-white">{artifact.title}</h3>
+            </div>
+          </div>
+          <div className="space-y-3 p-4">
+            <p className="text-sm text-stone-200">{artifact.geometry}</p>
+            {teacherMode && <p className="rounded-2xl bg-amber-300/10 p-3 text-xs text-amber-100">{artifact.note}</p>}
+            <div className="flex items-center justify-between text-xs text-stone-400">
+              <span>{artifact.date}</span>
+              <span>{artifact.license}</span>
+            </div>
+          </div>
+        </motion.button>
+      ))}
+    </div>
+  );
+}
+
+function ArtifactModal({ artifact, onClose, teacherMode, overlayOn, setOverlayOn }) {
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur">
+      <motion.div initial={{ y: 30, scale: 0.96 }} animate={{ y: 0, scale: 1 }} exit={{ y: 30, scale: 0.96 }} className="grid max-h-[92vh] w-full max-w-6xl overflow-hidden rounded-3xl border border-amber-300/40 bg-[#1f120a] shadow-2xl lg:grid-cols-[1.25fr_0.75fr]">
+        <div className="relative min-h-[420px] bg-black">
+          <img src={artifact.image} alt={artifact.title} className="h-full max-h-[92vh] w-full object-contain" />
+          {overlayOn && <GeometryOverlay />}
+          <div className="absolute left-4 top-4 rounded-full bg-black/75 px-3 py-2 text-xs font-bold text-amber-200">{artifact.geometry}</div>
+        </div>
+        <div className="overflow-auto p-6 text-white">
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-amber-300">Artifact Viewer</p>
+              <h2 className="mt-1 text-3xl font-black text-white">{artifact.title}</h2>
+              <p className="mt-1 text-sm text-stone-300">{artifact.date} • {artifact.region}</p>
+            </div>
+            <Button onClick={onClose} className="rounded-full bg-stone-800 hover:bg-stone-700"><X className="h-5 w-5" /></Button>
+          </div>
+
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-amber-300/20 bg-amber-300/10 p-4">
+              <h3 className="font-bold text-amber-200">Geometric Reading</h3>
+              <p className="mt-2 text-sm text-stone-100">{artifact.geometry}</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-black/35 p-4">
+              <h3 className="font-bold text-stone-100">Curriculum Note</h3>
+              <p className="mt-2 text-sm text-stone-200">{artifact.note}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={() => setOverlayOn(!overlayOn)} className="rounded-full bg-amber-400 text-black hover:bg-amber-300"><Sparkles className="mr-2 h-4 w-4" /> {overlayOn ? "Hide" : "Show"} geometry overlay</Button>
+              <a href={artifact.source} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-full bg-stone-800 px-4 py-2 text-sm font-bold text-white hover:bg-stone-700"><ExternalLink className="mr-2 h-4 w-4" /> Open source</a>
+            </div>
+            {teacherMode && (
+              <div className="rounded-2xl border border-cyan-300/30 bg-cyan-300/10 p-4 text-sm text-cyan-50">
+                <h3 className="font-bold">Teacher Prompt</h3>
+                <p className="mt-2">Have students describe what they can prove from the image, what they can infer, and what they would need a source note to verify.</p>
+              </div>
+            )}
+            <div className="rounded-2xl border border-white/10 bg-black/35 p-4 text-xs text-stone-300">
+              <p><strong>Institution:</strong> {artifact.institution}</p>
+              <p className="mt-1"><strong>License:</strong> {artifact.license}</p>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function GeometryOverlay() {
+  return (
+    <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <line x1="10" y1="50" x2="90" y2="50" stroke="rgba(255,215,0,0.85)" strokeWidth="0.45" strokeDasharray="2 1" />
+      <line x1="50" y1="10" x2="50" y2="90" stroke="rgba(255,215,0,0.85)" strokeWidth="0.45" strokeDasharray="2 1" />
+      <circle cx="50" cy="50" r="28" fill="none" stroke="rgba(0,220,255,0.75)" strokeWidth="0.55" />
+      <path d="M20 78 C35 20, 65 20, 80 78" fill="none" stroke="rgba(255,105,180,0.75)" strokeWidth="0.7" />
+      <text x="52" y="48" fill="rgba(255,255,255,0.9)" fontSize="4" fontWeight="700">axis</text>
+    </svg>
+  );
+}
