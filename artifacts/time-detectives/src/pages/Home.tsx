@@ -10,10 +10,12 @@ import Skills from "@/components/sections/Skills";
 import Pipeline from "@/components/sections/Pipeline";
 import CTA from "@/components/sections/CTA";
 import { BackgroundPattern } from "@/components/ui/svg-icons";
+import Nav from "@/components/Nav";
 
 export default function Home() {
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-background text-foreground selection:bg-primary/30 selection:text-primary">
+      <Nav />
       <BackgroundPattern />
       <Hero />
       <Concept />

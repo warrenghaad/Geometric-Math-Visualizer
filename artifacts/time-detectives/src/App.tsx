@@ -4,6 +4,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
+import CourseCatalogue from "@/pages/CourseCatalogue";
+import AdministratorCompanion from "@/pages/AdministratorCompanion";
+import CampOverview from "@/pages/CampOverview";
 
 const queryClient = new QueryClient();
 
@@ -11,6 +14,9 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/catalogue" component={CourseCatalogue} />
+      <Route path="/companion" component={AdministratorCompanion} />
+      <Route path="/overview" component={CampOverview} />
       <Route component={NotFound} />
     </Switch>
   );
