@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/time-detectives/"
+title = "Time Detectives Summer Camp"
+version = "1.0.0"
+id = "artifacts/time-detectives"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/time-detectives/" ]
+localPort = 19320
+
+[services.development]
+run = "pnpm --filter @workspace/time-detectives run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/time-detectives", "run", "build" ]
+publicDir = "artifacts/time-detectives/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19320"
+BASE_PATH = "/time-detectives/"

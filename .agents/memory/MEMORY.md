@@ -1,2 +1,4 @@
 - [Server-side image URL fetch](ssrf-image-fetch.md) — any endpoint that downloads a user-supplied URL must SSRF-harden (block private IPs, validate redirect hops); museum/Wikimedia hosts also need a User-Agent.
 - [Sandbox egress quirk](sandbox-egress.md) — the dev sandbox blocks some external image hosts (e.g. Wikimedia returns 400); test the fetch path with picsum.photos, real hosts resolve in deployment.
+- [SVG polygon percentage bug](svg-polygon-percentages.md) — SVG `<polygon points>` does not accept percentage values; use a viewBox with numeric coords and `preserveAspectRatio` instead.
+- [Canvas note shapes broken](canvas-note-shapes.md) — `note` type shapes in applyCanvasActions currently fail validation; use `geo rectangle` shapes for all canvas content including headers.
