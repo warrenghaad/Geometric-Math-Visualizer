@@ -297,6 +297,22 @@ function CivDetailPanel({ civ, shape }: { civ: CivilizationNode; shape: Universa
         <span className="text-[10px] uppercase tracking-widest text-primary/60 font-serif">Invention Enabled</span>
         <p className="text-xs text-foreground/80 mt-0.5">{civ.inventionEnabled}</p>
       </div>
+
+      {civ.deityBadge && (
+        <div
+          className="rounded-xl border p-3 space-y-2"
+          style={{ borderColor: civ.accentHsl + '55', background: civ.accentHsl.replace('hsl(', 'hsla(').replace(')', ', 0.06)') }}
+        >
+          <div className="flex items-start gap-2.5">
+            <span className="text-2xl leading-none mt-0.5">{civ.deityBadge.symbol}</span>
+            <div className="min-w-0">
+              <p className="text-xs font-bold leading-tight" style={{ color: civ.accentHsl }}>{civ.deityBadge.deity}</p>
+              <p className="text-[10px] text-muted-foreground leading-snug mt-0.5">{civ.deityBadge.role}</p>
+            </div>
+          </div>
+          <p className="text-[11px] text-foreground/70 leading-relaxed">{civ.deityBadge.culturalUse}</p>
+        </div>
+      )}
     </motion.div>
   );
 }
