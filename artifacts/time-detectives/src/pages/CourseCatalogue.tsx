@@ -396,6 +396,11 @@ const allArtifacts = civilizations.flatMap((civ) =>
   civ.artifacts.map((a) => ({ ...a, civLabel: civ.label, civTitle: civ.title, civId: civ.id, civColor: civ.color }))
 );
 
+type CivType = typeof civilizations[0];
+type ArtifactType = ReturnType<typeof civilizations[0]["artifacts"][0] & { civLabel: string; civTitle: string; civId: string; civColor: string }> extends never
+  ? typeof allArtifacts[0]
+  : typeof allArtifacts[0];
+
 function cn(...items: (string | boolean | undefined)[]) {
   return items.filter(Boolean).join(" ");
 }
