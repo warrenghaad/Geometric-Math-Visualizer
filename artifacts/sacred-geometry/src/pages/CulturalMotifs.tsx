@@ -3,7 +3,7 @@ import { NavBar } from '@/components/NavBar';
 import { ExportButton } from '@/components/ExportButton';
 import { Slider } from '@/components/ui/slider';
 
-type MotifType = 'star-cross' | 'girih' | 'meander' | 'rosette';
+type MotifType = 'star-cross' | 'girih' | 'meander' | 'rosette' | 'crescent' | 'ishtar-star';
 
 interface MotifTemplate {
   id: MotifType;
@@ -17,6 +17,8 @@ const MOTIF_TEMPLATES: MotifTemplate[] = [
   { id: 'girih', name: 'Girih Strapwork', tradition: 'Persian', description: 'Interlocking geometric strapwork with decagonal symmetry found in Persian architecture.' },
   { id: 'meander', name: 'Greek Meander', tradition: 'Greek', description: 'The iconic Greek key / meander pattern representing infinity and the eternal flow of life.' },
   { id: 'rosette', name: 'Rosette', tradition: 'Mesopotamian', description: 'Ancient Mesopotamian rosette pattern symbolizing the sun and divine power.' },
+  { id: 'crescent', name: 'Crescent of Sin', tradition: 'Mesopotamian', description: "The sacred lunar crescent of Nanna/Sin, god of the moon — prototype of every arch in Ur's Royal Tombs." },
+  { id: 'ishtar-star', name: 'Ishtar Star', tradition: 'Mesopotamian', description: 'The 8-pointed star of Ishtar/Venus — two squares overlapping at 45° — adorning the Ishtar Gate as a symbol of navigation and divine beauty.' },
 ];
 
 function generateStarCross(repetitions: number, scale: number, lineWeight: number, color1: string, color2: string): React.ReactNode[] {
@@ -222,21 +224,170 @@ function generateRosette(repetitions: number, scale: number, lineWeight: number,
   }
 
   elements.push(
-    <circle key="center" cx={0} cy={0} r={r * 0.08} fill={color1} />
-  );
-  elements.push(
+    <circle key="center" cx={0} cy={0} r={r * 0.08} fill={color1} />,
     <circle key="outer-border" cx={0} cy={0} r={r + lineWeight} fill="none" stroke={color1} strokeWidth={lineWeight} opacity={0.6} />
   );
 
   return elements;
 }
 
+function generateCrescent(
+  tipSharpness: number,
+  innerRadius: number,
+  size: number,
+  rotation: number,
+  lineWeight: number,
+  color1: string,
+  color2: string
+): React.ReactNode[] {
+  const elements: React.ReactNode[] = [];
+  const outerR = size * 0.38;
+  const innerR = outerR * innerRadius;
+
+  const arcAngleDeg = 120 + tipSharpness * 100;
+  const arcAngleRad = (arcAngleDeg * Math.PI) / 180;
+  const halfArc = arcAngleRad / 2;
+  const rot = (rotation * Math.PI) / 180 - Math.PI / 2;
+
+  const outerStart = { x: outerR * Math.cos(rot - halfArc), y: outerR * Math.sin(rot - halfArc) };
+  const outerEnd   = { x: outerR * Math.cos(rot + halfArc), y: outerR * Math.sin(rot + halfArc) };
+  const largeArcOuter = arcAngleDeg > 180 ? 1 : 0;
+
+  const crescentPath = [
+    `M ${outerStart.x.toFixed(3)} ${outerStart.y.toFixed(3)}`,
+    `A ${outerR.toFixed(3)} ${outerR.toFixed(3)} 0 ${largeArcOuter} 1 ${outerEnd.x.toFixed(3)} ${outerEnd.y.toFixed(3)}`,
+    `A ${innerR.toFixed(3)} ${innerR.toFixed(3)} 0 ${largeArcOuter} 0 ${outerStart.x.toFixed(3)} ${outerStart.y.toFixed(3)}`,
+    'Z',
+  ].join(' ');
+
+  elements.push(
+    <path
+      key="crescent-fill"
+      d={crescentPath}
+      fill={color1}
+      fillOpacity={0.14}
+      stroke={color1}
+      strokeWidth={lineWeight}
+      strokeLinejoin="round"
+    />
+  );
+
+  const tipR = outerR * 0.055 * (1 + tipSharpness * 0.4);
+  elements.push(
+    <circle key="tip1" cx={outerStart.x} cy={outerStart.y} r={tipR} fill={color1} />,
+    <circle key="tip2" cx={outerEnd.x}   cy={outerEnd.y}   r={tipR} fill={color1} />
+  );
+
+  const starOuterR = outerR * 0.12;
+  const starInnerR = starOuterR * 0.45;
+  const starCx = -innerR * 0.4 * Math.cos(rot);
+  const starCy = -innerR * 0.4 * Math.sin(rot);
+  const starPts: string[] = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i * Math.PI) / 8 - Math.PI / 2;
+    const r2 = i % 2 === 0 ? starOuterR : starInnerR;
+    starPts.push(`${(starCx + r2 * Math.cos(a)).toFixed(3)},${(starCy + r2 * Math.sin(a)).toFixed(3)}`);
+  }
+  elements.push(
+    <polygon key="inner-star" points={starPts.join(' ')} fill={color2} fillOpacity={0.7} stroke={color2} strokeWidth={0.5} />
+  );
+
+  elements.push(
+    <circle
+      key="guide"
+      cx={0} cy={0}
+      r={outerR * 1.15}
+      fill="none"
+      stroke={color2}
+      strokeWidth={lineWeight * 0.4}
+      strokeDasharray="3 4"
+      opacity={0.25}
+    />
+  );
+
+  return elements;
+}
+
+function generateIshtarStar(
+  innerOuterRatio: number,
+  lineWeight: number,
+  rotation: number,
+  fillOpacity: number,
+  size: number,
+  color1: string,
+  color2: string
+): React.ReactNode[] {
+  const elements: React.ReactNode[] = [];
+  const outerR = size * 0.38;
+  const innerR = outerR * innerOuterRatio;
+  const rotRad = (rotation * Math.PI) / 180;
+
+  const buildStarPoints = (rotOffset: number): string => {
+    const pts: string[] = [];
+    for (let i = 0; i < 16; i++) {
+      const angle = (i * Math.PI) / 8 + rotOffset;
+      const r2 = i % 2 === 0 ? outerR : innerR;
+      pts.push(`${(r2 * Math.cos(angle)).toFixed(3)},${(r2 * Math.sin(angle)).toFixed(3)}`);
+    }
+    return pts.join(' ');
+  };
+
+  elements.push(
+    <polygon
+      key="star-fill"
+      points={buildStarPoints(rotRad)}
+      fill={color1}
+      fillOpacity={fillOpacity}
+      stroke={color1}
+      strokeWidth={lineWeight}
+      strokeLinejoin="round"
+    />
+  );
+
+  const sq1Pts: string[] = [];
+  const sq2Pts: string[] = [];
+  for (let i = 0; i < 4; i++) {
+    const a1 = (i * Math.PI) / 2 + rotRad;
+    const a2 = (i * Math.PI) / 2 + rotRad + Math.PI / 4;
+    sq1Pts.push(`${(outerR * Math.cos(a1)).toFixed(3)},${(outerR * Math.sin(a1)).toFixed(3)}`);
+    sq2Pts.push(`${(outerR * Math.cos(a2)).toFixed(3)},${(outerR * Math.sin(a2)).toFixed(3)}`);
+  }
+  elements.push(
+    <polygon key="sq1" points={sq1Pts.join(' ')} fill="none" stroke={color2} strokeWidth={lineWeight * 0.6} strokeLinejoin="round" opacity={0.5} />,
+    <polygon key="sq2" points={sq2Pts.join(' ')} fill="none" stroke={color2} strokeWidth={lineWeight * 0.6} strokeLinejoin="round" opacity={0.5} />
+  );
+
+  elements.push(
+    <circle key="center-dot"  cx={0} cy={0} r={innerR * 0.25}  fill={color2} fillOpacity={0.9} />,
+    <circle key="inner-ring"  cx={0} cy={0} r={innerR}         fill="none" stroke={color2} strokeWidth={lineWeight * 0.5} opacity={0.4} />,
+    <circle key="outer-ring"  cx={0} cy={0} r={outerR * 1.08}  fill="none" stroke={color1} strokeWidth={lineWeight * 0.4} opacity={0.3} />
+  );
+
+  for (let i = 0; i < 8; i++) {
+    const angle = (i * Math.PI) / 4 + rotRad;
+    elements.push(
+      <circle
+        key={`tip-${i}`}
+        cx={outerR * Math.cos(angle)}
+        cy={outerR * Math.sin(angle)}
+        r={lineWeight * 1.2}
+        fill={color2}
+        fillOpacity={0.8}
+      />
+    );
+  }
+
+  return elements;
+}
+
 const COLOR_SCHEMES = {
-  gold: { name: 'Gold', c1: 'hsl(43, 74%, 49%)', c2: 'hsl(43, 74%, 35%)' },
-  emerald: { name: 'Emerald', c1: 'hsl(160, 60%, 40%)', c2: 'hsl(180, 50%, 30%)' },
-  lapis: { name: 'Lapis', c1: 'hsl(215, 60%, 50%)', c2: 'hsl(230, 50%, 40%)' },
-  crimson: { name: 'Crimson', c1: 'hsl(0, 62%, 45%)', c2: 'hsl(15, 60%, 35%)' },
-  ivory: { name: 'Ivory', c1: 'hsl(40, 30%, 80%)', c2: 'hsl(40, 20%, 60%)' },
+  gold:     { name: 'Gold',     c1: 'hsl(43, 74%, 49%)',  c2: 'hsl(43, 74%, 35%)' },
+  emerald:  { name: 'Emerald',  c1: 'hsl(160, 60%, 40%)', c2: 'hsl(180, 50%, 30%)' },
+  lapis:    { name: 'Lapis',    c1: 'hsl(215, 60%, 50%)', c2: 'hsl(230, 50%, 40%)' },
+  crimson:  { name: 'Crimson',  c1: 'hsl(0, 62%, 45%)',   c2: 'hsl(15, 60%, 35%)' },
+  ivory:    { name: 'Ivory',    c1: 'hsl(40, 30%, 80%)',  c2: 'hsl(40, 20%, 60%)' },
+  nightSky: { name: 'Night Sky',c1: 'hsl(240, 60%, 70%)', c2: 'hsl(220, 50%, 50%)' },
+  clay:     { name: 'Clay',     c1: 'hsl(25, 60%, 55%)',  c2: 'hsl(35, 55%, 40%)' },
 };
 
 type ColorSchemeKey = keyof typeof COLOR_SCHEMES;
@@ -248,17 +399,41 @@ export default function CulturalMotifs() {
   const [scale, setScale] = useState(80);
   const [lineWeight, setLineWeight] = useState(1.5);
   const [colorScheme, setColorScheme] = useState<ColorSchemeKey>('gold');
+  const [rotation, setRotation] = useState(0);
+  const [innerRatio, setInnerRatio] = useState(0.45);
 
   const { c1, c2 } = COLOR_SCHEMES[colorScheme];
 
+  const isMeso = activeMotif === 'crescent' || activeMotif === 'ishtar-star';
+
+  const param1Label =
+    activeMotif === 'rosette'     ? 'Petals'        :
+    activeMotif === 'crescent'    ? 'Tip Sharpness'  :
+    activeMotif === 'ishtar-star' ? 'Fill Opacity'   :
+    'Repetitions';
+
+  const param1Min  = activeMotif === 'rosette' ? 4 : isMeso ? 0 : 2;
+  const param1Max  = activeMotif === 'rosette' ? 24 : isMeso ? 10 : 8;
+
   const motifElements = useMemo(() => {
+    const tipSharpness = repetitions / 10;
+    const fillOpacity  = Math.max(0.05, repetitions / 10);
     switch (activeMotif) {
-      case 'star-cross': return generateStarCross(repetitions, scale, lineWeight, c1, c2);
-      case 'girih': return generateGirih(repetitions, scale, lineWeight, c1, c2);
-      case 'meander': return generateMeander(repetitions, scale, lineWeight, c1, c2);
-      case 'rosette': return generateRosette(repetitions, scale, lineWeight, c1, c2);
+      case 'star-cross':  return generateStarCross(repetitions, scale, lineWeight, c1, c2);
+      case 'girih':       return generateGirih(repetitions, scale, lineWeight, c1, c2);
+      case 'meander':     return generateMeander(repetitions, scale, lineWeight, c1, c2);
+      case 'rosette':     return generateRosette(repetitions, scale, lineWeight, c1, c2);
+      case 'crescent':    return generateCrescent(tipSharpness, innerRatio, scale * 2.5, rotation, lineWeight, c1, c2);
+      case 'ishtar-star': return generateIshtarStar(innerRatio, lineWeight, rotation, fillOpacity, scale * 2.5, c1, c2);
     }
-  }, [activeMotif, repetitions, scale, lineWeight, c1, c2]);
+  }, [activeMotif, repetitions, scale, lineWeight, c1, c2, rotation, innerRatio]);
+
+  function handleSelectMotif(id: MotifType) {
+    setActiveMotif(id);
+    if (id === 'crescent')     { setRepetitions(5); setInnerRatio(0.65); setRotation(0); }
+    else if (id === 'ishtar-star') { setRepetitions(5); setInnerRatio(0.42); setRotation(0); }
+    else { setRepetitions(5); setInnerRatio(0.45); }
+  }
 
   return (
     <div className="min-h-screen bg-background pt-14">
@@ -294,7 +469,7 @@ export default function CulturalMotifs() {
               {MOTIF_TEMPLATES.map(m => (
                 <button
                   key={m.id}
-                  onClick={() => setActiveMotif(m.id)}
+                  onClick={() => handleSelectMotif(m.id)}
                   className={`text-left px-4 py-3 rounded-lg transition-all ${
                     activeMotif === m.id
                       ? 'bg-primary/15 border border-primary/30'
@@ -316,12 +491,14 @@ export default function CulturalMotifs() {
 
             <div className="space-y-1">
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">{activeMotif === 'rosette' ? 'Petals' : 'Repetitions'}</span>
-                <span className="text-primary font-mono">{repetitions}</span>
+                <span className="text-muted-foreground">{param1Label}</span>
+                <span className="text-primary font-mono">
+                  {isMeso ? (repetitions / 10).toFixed(1) : repetitions}
+                </span>
               </div>
               <Slider
-                min={activeMotif === 'rosette' ? 4 : 2}
-                max={activeMotif === 'rosette' ? 24 : 8}
+                min={param1Min}
+                max={param1Max}
                 step={1}
                 value={[repetitions]}
                 onValueChange={([v]) => setRepetitions(v)}
@@ -343,6 +520,28 @@ export default function CulturalMotifs() {
               </div>
               <Slider min={0.5} max={4} step={0.1} value={[lineWeight]} onValueChange={([v]) => setLineWeight(v)} />
             </div>
+
+            {isMeso && (
+              <>
+                <div className="space-y-1">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">
+                      {activeMotif === 'crescent' ? 'Inner Radius' : 'Inner/Outer Ratio'}
+                    </span>
+                    <span className="text-primary font-mono">{innerRatio.toFixed(2)}</span>
+                  </div>
+                  <Slider min={0.3} max={0.9} step={0.01} value={[innerRatio]} onValueChange={([v]) => setInnerRatio(v)} />
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Rotation</span>
+                    <span className="text-primary font-mono">{rotation}°</span>
+                  </div>
+                  <Slider min={0} max={360} step={5} value={[rotation]} onValueChange={([v]) => setRotation(v)} />
+                </div>
+              </>
+            )}
           </div>
 
           <div>
